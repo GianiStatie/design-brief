@@ -397,7 +397,7 @@ class ServeTest(ProjectCase):
         names = {tool.name for tool in tools}
         self.assertEqual(names, {
             "design_context", "design_check", "design_remark", "design_card",
-            "design_screen", "design_learn", "design_upgrade_check",
+            "design_screen", "design_learn", "design_scan", "design_upgrade_check",
         })
 
 
