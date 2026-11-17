@@ -54,6 +54,13 @@ rules win.
 - **W-23** (platform-only) An emulated phone does not show the focus zoom, the
   home bar, the keyboard or how a thumb reaches. What depends on those is
   unverified until it is tried on a phone, and the report says so.
+- **W-24** (M-12) The numbers are checked by arithmetic, not by eye:
+  `design-brief scan css` is run on every stylesheet (exit 1 on a fail), and
+  `scan page` covers the three sizes where a browser serves. The page pass
+  needs the optional `browser` extra and a system browser; nothing is paid
+  for and nothing is downloaded to install it. Neither replaces the checklist
+  or a person's look: they judge what was typed, and CSS text is not what the
+  browser paints.
 
 ## Before a screen ships
 
@@ -65,4 +72,5 @@ rules win.
 - [ ] Reduced motion still reads (W-06)
 - [ ] Every picture has a text alternative (W-09)
 - [ ] A failed request says so and keeps what it can (W-03)
+- [ ] `design-brief scan css` passes; `scan page` at 375, 390, 1280 where a browser serves (W-24)
 - [ ] The browser's back does what the screen's does (W-02)

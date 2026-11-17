@@ -98,6 +98,11 @@ class Project:
     def card_headings(self) -> list[str]:
         return list(self.config.get("card_headings") or CARD_HEADINGS)
 
+    @property
+    def spec_sections(self) -> list[str]:
+        """Extra spec headings this project requires, named in its settings."""
+        return list(self.config.get("spec_sections") or [])
+
     def rel(self, key: str) -> str:
         return self.config["paths"][key]
 

@@ -29,6 +29,11 @@ _For each supported input: what is current on open, the order, the way back._
 
 _Each string, with its maximum length._
 
+## Not decided
+
+_The facts this screen needs that nobody has fixed yet, each with the question
+for the owner. Each is off the screen until it is answered._
+
 ## Acceptance
 
 ## Rounds

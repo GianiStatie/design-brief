@@ -14,6 +14,12 @@ from a project that uses it, too.
 - **A principle lives once, in `designbrief/method/principles.md`.** A pack
   rule names the principle it serves, `(M-NN)`, or `(platform-only)`, and
   says only what the platform adds. Never renumber an id: projects cite them.
+- **Prove a method change, or label it.** A claim that a change to the
+  method, a pack or a template makes output better is tested: same brief,
+  with and without the change, the judging criteria fixed before the run, and
+  the runs rated by someone who does not know which side used the method.
+  Such runs cost several times a run without the method. Without that test,
+  land the change as an assumption the owner can overrule, not as proof.
 - **Promotion.** `inbox/` is where lessons wait. One moves into the method or
   a pack when a second project has sent it or the owner approves it; the
   inbox file is deleted in the same change, and the version is bumped in

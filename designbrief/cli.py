@@ -5,7 +5,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import __version__, check as check_mod, context as context_mod, install, learn as learn_mod, records
+from . import __version__, check as check_mod, context as context_mod, install, learn as learn_mod, records, scan as scan_mod
 from .project import DesignBriefError, Project, available_packs, find_root
 
 
@@ -66,6 +66,11 @@ def cmd_card(args) -> int:
 def cmd_screen(args) -> int:
     print(records.screen(_project(args), " ".join(args.name), args.purpose))
     return 0
+
+
+
+def cmd_scan(args) -> int:
+    return scan_mod.run(args.arguments)
 
 
 def cmd_check(args) -> int:
@@ -155,6 +160,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name", nargs="+")
     p.add_argument("--purpose", default="")
     p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("scan", help="what arithmetic can judge: contrast, tap targets, text, overflow")
+    p.add_argument("arguments", nargs=argparse.REMAINDER,
+                   help="contrast <fg> <ground> | css <file.css> | page <url|file> [--widths 375,390,1280] [--channel chrome]")
+    p.set_defaults(func=cmd_scan)
 
     p = sub.add_parser("check", help="is the design bookkeeping still true?")
     p.add_argument("--kernel", action="store_true", help="check the kernel itself: packs against principles, the inbox")

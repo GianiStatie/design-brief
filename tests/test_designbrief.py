@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from designbrief import check, cli, context, install, learn, records  # noqa: E402
+from designbrief import scan  # noqa: E402
 from designbrief.project import DesignBriefError, Project, available_packs  # noqa: E402
 
 NOW = datetime.datetime(2026, 11, 2, 9, 30)
@@ -281,7 +282,8 @@ class CliTest(ProjectCase):
         (self.project.path("screens") / "arrow.md").write_text("# Arrow\n")
         code, out = run(["--root", str(self.root), "check"])
         self.assertEqual(code, 1)
-        self.assertIn("1 problem(s)", out)
+        self.assertIn("no states listed", out)
+        self.assertIn("2 problem(s)", out)
 
     def test_a_folder_not_set_up_says_so(self):
         code, out = run(["--root", str(self.base), "check"])
@@ -292,6 +294,97 @@ class CliTest(ProjectCase):
         config = json.loads((self.root / ".design-brief/config.json").read_text())
         self.assertEqual(config["packs"], ["web"])
         self.assertEqual(config["paths"]["capture"], "docs/meta/capture")
+
+
+class SpecCheckTest(ProjectCase):
+    def write_spec(self, body, name="arrow"):
+        (self.project.path("screens") / ("%s.md" % name)).write_text(body)
+        with self.project.screens_index.open("a") as handle:
+            handle.write("| %s | [[design/screens/%s]] | | |\n" % (name.title(), name))
+        return self.project
+
+    def test_a_spec_with_no_states_fails(self):
+        self.write_spec("# Arrow\n## Purpose\nThe arrow points.\n")
+        self.assertIn("no states listed", "\n".join(check.check_project(self.project)))
+
+    def test_states_as_a_heading_or_as_a_bold_label_both_pass(self):
+        self.write_spec("# Arrow\n## States\nEmpty, loading.\n")
+        self.assertEqual(check.check_project(self.project), [])
+        again = self.write_spec("# Arrow\n- **States:** first visit, empty, failed.\n", "requiem")
+        self.assertEqual(check.check_project(again), [])
+
+    def test_the_projects_opt_in_sections_are_enforced(self):
+        config = self.root / ".design-brief/config.json"
+        settings = json.loads(config.read_text())
+        settings["spec_sections"] = ["Input"]
+        config.write_text(json.dumps(settings))
+        self.project = Project.load(self.root)
+        self.write_spec("# Arrow\n## States\nEmpty.\n")
+        problems = "\n".join(check.check_screens(self.project))
+        self.assertIn("no `Input` section", problems)
+        self.write_spec("# Arrow\n## States\nEmpty.\n- **Input:** ui_cancel goes back.\n")
+        self.assertEqual(check.check_screens(self.project), [])
+
+
+class ScanTest(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.base)
+
+    def test_the_known_ratios(self):
+        white, black = (1.0, 1.0, 1.0), (0.0, 0.0, 0.0)
+        self.assertAlmostEqual(scan.contrast(black, white), 21.0, places=2)
+        self.assertAlmostEqual(scan.contrast(white, black), 21.0, places=2)
+        self.assertAlmostEqual(scan.contrast(scan.parse_color("#767676")[:3], white), 4.54, places=2)
+        self.assertAlmostEqual(scan.contrast(scan.parse_color("#777")[:3], white), 4.48, places=2)
+
+    def test_a_color_in_each_css_form(self):
+        self.assertEqual(scan.parse_color("#f00"), (1.0, 0.0, 0.0, 1.0))
+        self.assertEqual(scan.parse_color("#0aa"), (0.0, 0.6666666666666666, 0.6666666666666666, 1.0))
+        self.assertEqual(scan.parse_color("#FF000080")[3], 128 / 255)
+        self.assertEqual(scan.parse_color("rgba(0, 0, 0, 0.5)"), (0.0, 0.0, 0.0, 0.5))
+        self.assertEqual(scan.parse_color("rgb(255 0 0 / 0.5)"), (1.0, 0.0, 0.0, 0.5))
+        self.assertEqual(scan.parse_color("rgb(50% 0% 0%)"), (0.5, 0.0, 0.0, 1.0))
+        self.assertIsNone(scan.parse_color("inherit"))
+
+    def test_alpha_sits_on_its_stated_ground(self):
+        half_red = scan.over((1.0, 0.0, 0.0, 0.5), (1.0, 1.0, 1.0))
+        self.assertEqual(half_red, (1.0, 0.5, 0.5))
+        self.assertAlmostEqual(scan.contrast(half_red, (1.0, 1.0, 1.0)), 2.44, places=2)
+
+    def test_large_text_and_bold_meet_a_lower_ratio(self):
+        self.assertEqual(scan.text_threshold(14, False), scan.TEXT_RATIO)
+        self.assertEqual(scan.text_threshold(24, False), scan.LARGE_RATIO)
+        self.assertEqual(scan.text_threshold(19, True), scan.LARGE_RATIO)
+        self.assertEqual(scan.text_threshold(19, False), scan.TEXT_RATIO)
+
+    def test_a_stylesheet_reports_its_pairs(self):
+        css = self.base / "stand.css"
+        css.write_text(
+            ":root { --ink: #262d33; --paper: rgba(255, 253, 245, 0.6); }\n"
+            ".sheet { color: var(--ink); background: var(--paper); }\n"
+            ".sheet small { color: #999; background: #fff; font-size: 14px; }\n"
+            ".sheet .title { color: #eee; background: #000; font-size: 25px; }\n"
+            ".sheet .dusk { color: rgba(0, 0, 0, 0.4); background: #fff; }\n"
+            ".sheet .lost { color: #1234567; background: #fff; }\n"
+        )
+        findings = scan.css_findings(css)
+        self.assertIn(".sheet small: #999 on #fff is 2.85:1, needs 4.5", findings)
+        self.assertIn(".sheet .dusk", "\n".join(findings))
+        self.assertEqual([f for f in findings if f.startswith(".sheet .title")], [])
+        self.assertIn(".sheet .lost: #1234567 on #fff — not readable as a CSS value", findings)
+
+    def test_cli_exit_codes(self):
+        self.assertEqual(run(["--root", str(self.base), "scan", "contrast", "#000", "#fff"])[0], 0)
+        self.assertIn("21.00:1", run(["--root", str(self.base), "scan", "contrast", "#000", "#fff"])[1])
+        broken = self.base / "broken.css"
+        broken.write_text(".card { color: #999; background: #fff; }\n")
+        self.assertEqual(run(["--root", str(self.base), "scan", "css", str(broken)])[0], 1)
+        clean = self.base / "clean.css"
+        clean.write_text(":root { --ink: #262d33; --paper: #fffdf5; }\n.sheet { color: var(--ink); background: var(--paper); }\n")
+        self.assertEqual(run(["--root", str(self.base), "scan", "css", str(clean)])[0], 0)
+        self.assertEqual(run(["--root", str(self.base), "scan", "css", str(self.base / "gone.css")])[0], 2)
+        self.assertEqual(run(["--root", str(self.base), "scan", "page", "x.html"])[0], 2)
 
 
 @unittest.skipUnless(__import__("importlib").util.find_spec("mcp"), "needs design-brief[mcp]")

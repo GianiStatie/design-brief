@@ -60,6 +60,9 @@ Everything is committed with the project, so an upgrade is a diff to review.
 | `remark --title T --kind K [--quote Q \| --tag C-…] [--landed L]` | log an owner remark: the capture entry and the feedback-log row |
 | `card --source S --idea I …` | a reference card with the next number, and its index row |
 | `screen "<name>"` | a screen spec from the template, and its row on the screen map |
+| `scan contrast A B` | the contrast ratio of two colors, with the text, large-text and AAA verdicts |
+| `scan css <file.css>` | every color/background pair the file states, against 4.5:1 and 3:1; exit 1 on a fail |
+| `scan page <url\|file>` | the page pass: sideways scroll, tap targets, contrast, names, at several widths (`--widths`, `--channel`); needs `design-brief[browser]` |
 | `check [--kernel]` | is the bookkeeping still true? |
 | `learn --layer method\|<pack> "<lesson>"` | send a lesson to the kernel's inbox |
 | `inbox` | the lessons waiting in the kernel |
@@ -67,13 +70,17 @@ Everything is committed with the project, so an upgrade is a diff to review.
 
 `check` fails when a kernel file is behind or was edited, a reference card
 lacks a field or a section or its index row, a second-hand reference is
-marked `take` or `adapt`, a screen spec is off the screen map, a capture
-entry tagged `ui` has no feedback-log row saying where it landed, or a skill
-carries a capture tag: a skill says what to do now, and the log keeps why.
+marked `take` or `adapt`, a screen spec is off the screen map or names no
+states, a capture entry tagged `ui` has no feedback-log row saying where it
+landed, or a skill carries a capture tag: a skill says what to do now, and
+the log keeps why.
 
 The server offers the same as tools: `design_context`, `design_check`,
 `design_remark`, `design_card`, `design_screen`, `design_learn`,
-`design_upgrade_check`. Needs `design-brief[mcp]`.
+`design_screen`, `design_learn`, `design_scan`, `design_upgrade_check`. Needs `design-brief[mcp]`.
+`design-brief scan page` needs `design-brief[browser]`; it drives a system
+Chrome by default, so it installs nothing and depends on nothing paid. The
+rest of `scan` is standard library alone.
 
 ## Carrying a lesson back
 

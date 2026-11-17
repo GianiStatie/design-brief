@@ -51,6 +51,13 @@ may break one; the decision then says which.
 - **M-16** Copy is short, says what the control does, and has a maximum length
   in the spec. New words are drafts until the owner has read them.
 
+## Honesty
+
+- **M-20** Nothing is made up. A screen says only what the product has
+  decided; every number, name, rule and claim on it comes from the owner, the
+  product or the spec. What is not decided is listed in the spec as "not
+  decided", with the question for the owner, and the screen goes without it.
+
 ## Building
 
 - **M-17** Layout first, decoration second. Content is laid out and approved

@@ -55,9 +55,9 @@ A step is done when its "done when" holds.
 |---|---|---|
 | 1. Brief | The brief above. A distinct area gets its own short one | The owner can reject a mockup by naming a pillar |
 | 2. References | Tear down what the owner pointed at, and what else solves the same problem (`references.md`) | Every pillar has a reference, and each reference has a card |
-| 3. Flow, wireframe, spec | List the states; map every flow, the way back included; greyscale boxes at real size; the screen spec (`templates.md`) | The spec answers every heading, and the checklist passes on the wireframe |
-| 4. Explore | Three deliberately different mockups, shown side by side. The owner picks one or merges parts; merging usually beats picking a winner | One merged direction, and its reason written in the spec |
-| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound | It passes the checks, and the owner has used it |
+| 3. Flow, wireframe, spec | List the states; map every flow, the way back included; greyscale boxes at real size; the screen spec (`templates.md`), with nothing invented: what nobody fixed is "not decided", and the wireframe does not say it either | The spec answers every heading, nothing on it is invented, and the checklist passes on the wireframe |
+| 4. Explore | Three mockups, shown side by side, that really differ: between any two, at most one of the layout, the type, the colour and the key image is shared, checked with the squint. The owner picks one or merges parts; merging usually beats picking a winner | One merged direction, and its reason written in the spec |
+| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound. Then a subtraction pass: take off everything the screen does not need | It passes the checks, and the owner has used it |
 | 6. Extract the rules | Take the rules and tokens from that screen into the project's rules; each new rule names its pillar | The finished screen needs no exception to its own rules |
 | 7. Roll out | Screen by screen from the specs, the theme or kit before the screen | The checklist passes, and the owner has seen a before/after of each |
 | 8. Polish | Motion and sound, each with its off switch | A before/after justifies each effect, and none delays input |

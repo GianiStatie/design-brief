@@ -14,6 +14,7 @@ each is done on its platform.
 | First-click test | Wrong placement or labels | Wireframes, the finished screen. Needs people who have not seen it |
 | Task test, thinking aloud | Confusion, dead ends | Each validation round |
 | Usage data | Where real users hesitate or leave | Once there is a build in other hands |
+| Arithmetic, no model: `design-brief scan` | A grey that fails 4.5:1, a target under its size, a page wider than the screen, a picture with no name | Any screen, on request and in CI (exit 1). The core is standard library; the page pass needs the `browser` extra |
 
 - **"It looks amateur"** is caught by the squint, the 5-second look, the side
   by side and before/after pairs.
@@ -49,6 +50,28 @@ the after, as a stranger to the work would. Each line names its principle.
 
 Then the lines of each pack the project uses.
 
+## Findings
+
+A review returns findings, and a finding names its rule. One row each, in
+this shape, ordered by severity and in the checklist's order above — what a
+spacing problem is depends on the hierarchy being settled, so hierarchy
+comes first.
+
+| Severity | Rule | What is there now | What to do |
+|---|---|---|---|
+| **P0** | the principle or pillar it breaks | | |
+| **P1** | the rule it breaks | | |
+| **P2** | the polish it is short of | | |
+
+- **A finding that names no rule is not a finding.** It is either a taste
+  question for the owner, or a rule the project is missing: record which.
+  A missing rule is a candidate to learn.
+- **A review ends with a Systemic section**, for the whole rather than a part
+  — a missing spacing scale, a token typed by hand everywhere — and names the
+  rule that would stop it coming back.
+
+## Where these come from
+
 ## A playtest script (20 to 30 minutes)
 
 1. "We are testing the product, not you." Say what is unfinished.
@@ -71,3 +94,7 @@ memory instead.
 - Three designs, merged: https://www.nngroup.com/articles/parallel-and-iterative-design/
 - The squint test: https://www.lukew.com/ff/2013/evaluating-user-interfaces-with-the-squint-test
 - Text size, contrast and focus in games: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112
+- Findings that cite a rule, severity, and the fixed order: https://github.com/edisonmbli/refactoring-ui-skill
+- Nothing invented, the state list, and scanning that fails CI: https://github.com/ryuxdsgn/design-intelligence/blob/main/docs/design-rules.md
+- WCAG limits the scan uses: https://www.w3.org/TR/WCAG22/#contrast-minimum
+- Directions that really differ, and the subtraction pass: https://github.com/oil-oil/oil-ui

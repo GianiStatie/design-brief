@@ -59,6 +59,8 @@ reference card. A rule with a check says which.
   back.
 - Motion and sound: enter, leave, move, confirm, error.
 - Copy, with its maximum length.
+- Not decided: the facts a screen needs that nobody has fixed yet, each with
+  the question for the owner. Until one is answered, the screen does not say it.
 - Acceptance: the squint, the 5-second questions, the first-click tasks.
 - Rounds: a table of round, date, the remark, what changed, kept or dropped.
 

@@ -98,8 +98,16 @@ def check_screens(project: Project) -> list[str]:
         if path.name == "index.md":
             continue
         stems.add(path.stem)
+        spec = path.read_text(encoding="utf-8")
         if not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(path.stem), index):
             problems.append("%s: not on the screen map in %s" % (project.relative(path), project.relative(index_path)))
+        if "states" not in spec.lower():
+            problems.append("%s: no states listed; first visit, empty, loading, failed, locked, "
+                            "and each control's rest, current, pressed, disabled" % project.relative(path))
+        for heading in project.spec_sections:
+            if not re.search(r"^#{1,6}\s*%s\s*$|^\s*[-*]?\s*\*\*%s[:.\s*]" % (re.escape(heading), re.escape(heading)),
+                             spec, flags=re.M):
+                problems.append("%s: no `%s` section" % (project.relative(path), heading))
     link = project.link("%s/x.md" % project.rel("screens"))
     if link.startswith("[["):
         for stem in re.findall(r"\[\[%s([\w-]+)[\]|#]" % re.escape(link[2:-3]), index):
