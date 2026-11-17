@@ -1,0 +1,47 @@
+# Feedback loop
+
+Every remark the owner makes about the design changes something that lasts: a
+doc, a rule, a check or a skill. A remark answered with a code change alone is
+lost by the next session.
+
+## The loop
+
+1. **Capture** it word for word, in the project's capture file for the day,
+   with `Tags: ui.` on its `Recorded` line.
+2. **Classify** it:
+
+   | Kind | Sounds like | Lands in |
+   |---|---|---|
+   | Direction | "it should feel like…" | The brief: pillars, is / is not, references |
+   | Rule | "these always go behind…" | The project's rules |
+   | Checkable | "no outlines on…" | An automated check |
+   | Workflow | "always show me a before/after" | The project's design skill, or its agent instructions |
+   | One-off | "this row is cramped" | That screen's spec, or the backlog |
+
+3. **Check** it against the pillars, the rules and the decisions. Do what was
+   asked; where it conflicts with something written, name the conflict,
+   recommend a way through and settle it with the owner.
+4. **Land** it in the same task, in the place its kind names.
+5. **Log** it: one row in the project's feedback log, saying where it landed
+   as a link or a path. `design-brief remark` writes the row, and the capture
+   entry when there is none yet.
+6. **Report** it at the next review stop, with the other remarks since the
+   last one.
+
+`design-brief check` fails when a capture entry tagged `ui` has no row in the
+log, or when a row does not say where it landed.
+
+## When the owner names something they like
+
+"I like how X does this" is a reference, not an instruction: run
+`references.md` before changing anything. The capture and the log row are
+still written; the row lands on the reference's card.
+
+## What goes back to the kernel
+
+A lesson that would hold in another project is not only this project's. When
+one is found (a remark that became a rule any project would want, a platform
+caveat that cost a round), send it with `design-brief learn`, written so that
+nothing in it says which project it came from. It waits in the kernel's inbox;
+it joins the method or a pack once a second project hits it, or the kernel's
+owner approves it.

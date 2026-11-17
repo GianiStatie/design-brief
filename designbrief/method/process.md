@@ -1,0 +1,126 @@
+# Process
+
+How a design change is sized, designed, shown and settled with an owner. The
+owner decides what and why, and has the last word on taste. The agent decides
+how, builds, and checks its own work against the rules before showing it.
+
+## Direction before rules
+
+Rules record decisions; they do not make them. A pass that starts from tokens,
+palettes and contrast checks can pass every check and still have no direction.
+Before the first mockup the project has, in its own docs:
+
+- **A compass:** what the product is, its loop, a session, the tone, and a
+  short ordered list of questions any design answers before it is built. When
+  two answers clash, the earlier question wins.
+- **A brief:** who uses it, on what, for how long; the interface's jobs,
+  ranked; three feel words and three "it is / it is not" pairs; three or four
+  **ranked** pillars, so a clash has a winner; north stars and anti-references,
+  each with what is taken from it; constraints; success measures.
+
+The brief is done when the owner can reject a mockup by naming the pillar it
+breaks.
+
+## Change sizes
+
+Size a change before starting it, from a difference list, not from the
+request: use the screen as it is today, check it against each rule, and write
+down every difference. The change takes the size of the largest difference it
+fixes. Differences left out are reported with the size each would need.
+
+| Size | What | Needs |
+|---|---|---|
+| **Small** | A fix inside the rules: copy, a wrong colour role, an element a little off, a missing focus step | The checks, and the checklist |
+| **Medium** | A layout or flow change on one screen: reordering, adding a control, changing what has focus | The screen's spec updated, the checklist, a before/after pair in the report |
+| **Large** | A new pattern: a new component, interaction, screen or look; anything no rule covers | The whole process below, with an owner review stop |
+
+A large change squeezed into a small path is the commonest way a pass goes
+wrong. "Polish this screen" answered with one small fix and no list is not
+done.
+
+**Use it, don't look at it.** A screen is used before it is changed and after:
+every control pressed, every state reached. A still hides what only shows on
+focus, on hover or on failure. The report of a change carries what using it
+showed, before and after.
+
+**When a request breaks a rule,** name the pillar or rule and offer a version
+that fits. If the owner keeps the request, it becomes a dated decision and the
+rule changes in the same task, so the docs never disagree with the product.
+
+## The steps
+
+A step is done when its "done when" holds.
+
+| Step | Do | Done when |
+|---|---|---|
+| 1. Brief | The brief above. A distinct area gets its own short one | The owner can reject a mockup by naming a pillar |
+| 2. References | Tear down what the owner pointed at, and what else solves the same problem (`references.md`) | Every pillar has a reference, and each reference has a card |
+| 3. Flow, wireframe, spec | List the states; map every flow, the way back included; greyscale boxes at real size; the screen spec (`templates.md`) | The spec answers every heading, and the checklist passes on the wireframe |
+| 4. Explore | Three deliberately different mockups, shown side by side. The owner picks one or merges parts; merging usually beats picking a winner | One merged direction, and its reason written in the spec |
+| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound | It passes the checks, and the owner has used it |
+| 6. Extract the rules | Take the rules and tokens from that screen into the project's rules; each new rule names its pillar | The finished screen needs no exception to its own rules |
+| 7. Roll out | Screen by screen from the specs, the theme or kit before the screen | The checklist passes, and the owner has seen a before/after of each |
+| 8. Polish | Motion and sound, each with its off switch | A before/after justifies each effect, and none delays input |
+| 9. Validate | People who have not seen it, in rounds of three to five; fix between rounds (`validation.md`) | Core tasks succeed unaided, and a round finds nothing new that blocks |
+
+While the owner is the only reviewer, step 9 stays unverified, and the docs
+say so wherever they rely on it.
+
+## Rounds
+
+Between review stops a screen moves in rounds, each answering the owner's
+remarks since the last.
+
+- **A round shows what its remarks are about:** the changed screen, a
+  before/after of the changed region, and its squint. Every other variant
+  (states, sizes, alternatives) waits for a stop, or for a remark about one.
+  Rendering every variant every round buries the owner in images.
+- **Every "it's off" becomes a check** on the next render, and the check
+  measures what the owner looked at. A check that measures something nearby
+  lets the same remark come back.
+- **A new layer, background or motion gets two rounds, its riskiest form
+  first:** in motion, in the running product, at real size. Then the owner
+  keeps or drops it.
+- **Two rounds that stall on taste call for research:** find how the real
+  thing works, and write it down as rules before the next round.
+- **Freeze when what is left can only be judged in use:** real size, motion,
+  sound, a real device. After the freeze, changes come from before/after pairs
+  of the built screen, not from another mockup.
+- **A round is not a decision.** It goes in the screen's round table (round,
+  date, the remark, what changed, kept or dropped). A dated decision records a
+  sign-off, a freeze or a rule.
+- **Small rounds converge.** One or two remarks a round, each keeping almost
+  everything the last had.
+- **Keep final versions and milestones,** not every round. Version control
+  keeps the rest.
+
+## Review stops
+
+A stop is where the owner judges. Show at most six images, alternatives side
+by side in one image. Say what has changed in the product itself; at a mockup
+stop, nothing yet. Report the remarks since the last stop, where each landed,
+and the conflicts found.
+
+## With the owner
+
+- **Say back an ambiguous remark** before acting on it, naming the image and
+  the part.
+- **Ask in their words,** naming what they see, not what the docs call it.
+- **Never change what they have seen on your own taste.** A taste call of
+  yours that would change it is a question for the stop.
+- **Bring conflicts as a numbered list,** each with the ask, the rule it meets
+  and a recommendation, so they can answer by number. Check a request against
+  earlier instructions before acting on it.
+- **A reviewer that rules on taste adds noise.** Use the checklist, then the
+  owner.
+
+## Roles
+
+| Who | Does | Does not |
+|---|---|---|
+| Owner | Sets the direction; approves pillars, references and mockups at stops; has the last word on taste | — |
+| Agent | Holds the owner's intent; writes the docs; builds, as the only writer; runs the checks; runs the feedback loop | Treat its own review as the last check; change what the owner has seen on a taste call |
+| Helpers (subagents) | Research and audit in parallel, read-only | Edit the product. Their claims are checked against the diff, the checks and the images before use |
+
+A helper starts with no memory: its brief carries the owner's words and the
+rules it needs, in full.

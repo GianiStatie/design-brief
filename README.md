@@ -1,0 +1,112 @@
+# design-brief
+
+A way to design an interface with an agent, kept in one place and carried
+between projects: a method, platform packs, and the bookkeeping that makes a
+design session leave something behind.
+
+It is a CLI, and one MCP server per repo. It runs no model of its own, and it
+never commits. The core is standard library only, Python 3.9+.
+
+```bash
+design-brief init --packs web
+design-brief context "the bottom bar on the home screen"
+design-brief check
+```
+
+## Three layers
+
+| Layer | Holds | Lives in | Owned by |
+|---|---|---|---|
+| **Method** | How to design with an owner: direction before rules, change sizes, rounds, the feedback loop, tearing down a reference, validation. The principles (`M-NN`) any screen answers to | `designbrief/method/` | The kernel |
+| **Packs** | How a platform or medium meets the principles, and what goes wrong there: `godot`, `web`, `pixel-art` | `designbrief/packs/` | The kernel |
+| **Project** | The compass, the brief and ranked pillars, the rules, screen specs, reference cards, the feedback log | The project's own docs | The project |
+
+A project picks its packs: a pixel-art game made in Godot takes `godot` and
+`pixel-art`; a web app takes `web`.
+
+A principle is written once, in the method. A pack never restates it: each
+pack rule names the principle it serves, `(M-10)`, or says `(platform-only)`,
+and adds only what that platform does about it. `check --kernel` fails a pack
+rule that names no principle, or that repeats one word for word.
+
+## In a project
+
+`init` writes, and `upgrade` refreshes, the files the kernel owns:
+
+| Path | What |
+|---|---|
+| `.design-brief/method/*.md` | the method, as text an agent reads |
+| `.design-brief/packs/<pack>.md` | the packs the project chose |
+| `.claude/skills/ui-design/`, `.claude/skills/design-reference/` | the two skills |
+| `.design-brief/manifest.json` | what was written, so a local edit and an upgrade can be told apart |
+
+`init` also writes the settings, `.design-brief/config.json` (the packs, and
+where the project keeps each design doc), and a starting file for each design
+doc the project does not have. Those are the project's from then on: nothing
+here writes over them. A project with docs already points the settings at
+them.
+
+A kernel file edited in a project is left alone and reported: the edit is
+either a rule for the project's own docs or a lesson for the kernel.
+Everything is committed with the project, so an upgrade is a diff to review.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `init [--packs a,b] [--design-dir D] [--docs-root D]` | set a project up, or add a pack |
+| `upgrade [--check] [--force]` | refresh the kernel's files; `--check` only says what would change |
+| `context "<task>"` | the pillars and the compass test, then the rules, specs, cards, method and pack sections the task touches, as a read plan |
+| `remark --title T --kind K [--quote Q \| --tag C-…] [--landed L]` | log an owner remark: the capture entry and the feedback-log row |
+| `card --source S --idea I …` | a reference card with the next number, and its index row |
+| `screen "<name>"` | a screen spec from the template, and its row on the screen map |
+| `check [--kernel]` | is the bookkeeping still true? |
+| `learn --layer method\|<pack> "<lesson>"` | send a lesson to the kernel's inbox |
+| `inbox` | the lessons waiting in the kernel |
+| `serve` / `connect` | the MCP server over stdio, and how to register it |
+
+`check` fails when a kernel file is behind or was edited, a reference card
+lacks a field or a section or its index row, a second-hand reference is
+marked `take` or `adapt`, a screen spec is off the screen map, or a capture
+entry tagged `ui` has no feedback-log row saying where it landed.
+
+The server offers the same as tools: `design_context`, `design_check`,
+`design_remark`, `design_card`, `design_screen`, `design_learn`,
+`design_upgrade_check`. Needs `design-brief[mcp]`.
+
+## Carrying a lesson back
+
+What one project learns, the next should start with. `learn` writes a lesson
+to this repository's `inbox/`, uncommitted, with a hash in place of the
+project's name. The kernel is written as if public, so `learn` refuses a
+lesson that has a path, a link, a tag or the project's name in it.
+
+A lesson joins the method or a pack when a second project sends the same
+one, or when the kernel's owner approves it: an edit here, a version bump,
+and each project picks it up with `upgrade`. See [inbox/README.md](inbox/README.md).
+
+The kernel's checkout is found from an editable install, or from
+`DESIGN_BRIEF_HOME`. Without one, a lesson waits in the project's
+`.design-brief/outbox/`.
+
+## Install
+
+```bash
+uv tool install --editable "/path/to/design-brief[mcp]"
+```
+
+Editable, so `learn` can find the inbox and an edit to the method is live.
+
+## With repo-brief
+
+design-brief leans on two conventions [repo-brief](https://github.com/GianiStatie/repo-brief)
+sets and does not need it installed: the capture file
+(`docs/meta/capture/YYYY-MM-DD.md`, entries headed `## C-YYYY-MM-DD-NN — …`)
+and wikilinks from the docs root. Where repo-brief's `document` skill has
+already written a capture entry, pass its tag to `remark`.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -t .
+```

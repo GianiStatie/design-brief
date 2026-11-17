@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "design-brief"
+version = "0.1.0"
+description = "A design method, platform packs and the bookkeeping around them, for working on an interface with an agent."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+design-brief = "designbrief.cli:main"
+
+[project.optional-dependencies]
+# The CLI needs nothing beyond the standard library. `mcp` is the server.
+mcp = ["mcp>=2.3"]
+
+[tool.setuptools]
+packages = ["designbrief"]
+
+[tool.setuptools.package-data]
+designbrief = ["method/*.md", "packs/*.md", "skills/*/*.md", "templates/*.md"]

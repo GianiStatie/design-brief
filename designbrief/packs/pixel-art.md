@@ -1,0 +1,55 @@
+# Pack: pixel-art
+
+What pixel art asks of an interface, on any engine. Each line names the
+principle it serves, or `platform-only` when it is about the medium and
+nothing else. The project's own rules win.
+
+## Rules
+
+- **P-01** (platform-only) One pixel size. All art at 1:1 or a whole multiple;
+  a title drawn at 2× beside 1× rows is a mixel. Scale the whole canvas by
+  whole numbers.
+- **P-02** (platform-only) A preview of the game shrinks by a whole factor of
+  its tile, so every tile stays whole.
+- **P-03** (platform-only) Panel art is drawn at 1:1 or 9-sliced with tiling
+  edges, never one image stretched to the panel.
+- **P-04** (M-12) Text is a pixel font on its own grid, at its native size or
+  a whole multiple, with an outline only on a busy ground.
+- **P-05** (M-17) Align by ink, not by pen: glyphs carry side bearings, so
+  measure the inked pixels. Columns share one inked left edge; nothing sits 1
+  to 3 px off.
+- **P-06** (M-05) Centre a frame's content by the content alone, sides within
+  1 px, with room kept for marks that come and go. A value that changes gets a
+  slot as wide as its widest value.
+- **P-07** (M-03) The current item leads; decoration sits at about 70%
+  strength, and disabled or locked text at about 50% of the text ink. Check
+  the squint every round.
+- **P-08** (M-13) A ground repeats a tone already used as a ground on the
+  screen; a tone that appears only in a detail never becomes one.
+- **P-09** (M-19) Frames are made of the game's own materials, not a generic
+  box system, rounded vector corners or smooth gradients.
+- **P-10** (M-12) Text that is acted on is printed type on a flat ground;
+  handwriting is for short notes and decoration.
+- **P-11** (platform-only) Hand-made marks are drawn as strokes at two to four
+  times their size and reduced, never plotted pixel by pixel.
+- **P-12** (M-17) At least half of each decoration shows, and what it depicts
+  still reads; a decoration with only a sliver in view is dropped.
+- **P-13** (M-11) Moves land on whole pixels. Wobble and boil belong to
+  decoration only.
+
+## Mockups
+
+- **P-20** (platform-only) Draw mockups in code, at the game's canvas, with
+  its fonts, palette and art, so every round is reproducible.
+- **P-21** (platform-only) Audit each render: content centred in its frame,
+  nothing crossing the frame's ornaments, no column moving between states. A
+  failed audit fails the render.
+- **P-22** (platform-only) Show mockups at 2× and the squint as a blurred
+  greyscale copy.
+
+## Before showing a round
+
+- [ ] One pixel size everywhere, titles included; no fractional scaling (P-01)
+- [ ] The audit passes: centring, ornaments, fixed columns (P-21)
+- [ ] The squint: the current item leads; decoration recedes (P-07)
+- [ ] Decoration only on an approved base, at least half of each in view (P-12)

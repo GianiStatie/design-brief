@@ -1,0 +1,116 @@
+"""The MCP server for one project: `design-brief serve`.
+
+The same commands as the CLI, as tools an agent calls. Nothing here commits:
+each tool writes files and the project's own rules decide what happens next.
+Needs `design-brief[mcp]`.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from . import check as check_mod, context as context_mod, install, learn as learn_mod, records
+from .project import DesignBriefError, Project, available_packs
+
+READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+WRITES = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
+
+INSTRUCTIONS = (
+    "Design bookkeeping for this repository. Before designing or changing an interface, call "
+    "design_context with the task. When the owner remarks on the design, land the remark in a "
+    "doc, a rule or a check, then call design_remark. When the owner names another product as "
+    "inspiration, follow the design-reference skill and record the result with design_card. "
+    "Run design_check before saying a design task is done. No tool here commits."
+)
+
+
+def _guard(call) -> str:
+    try:
+        return call()
+    except DesignBriefError as error:
+        return "design-brief: %s" % error
+
+
+def build_server(root: Path) -> MCPServer:
+    root = Path(root)
+    server = MCPServer("design-brief", instructions=INSTRUCTIONS)
+
+    def project() -> Project:
+        return Project.load(root)
+
+    @server.tool(
+        description="What bears on a design task here: the ranked pillars and the compass test, then "
+        "the rules, screen specs, reference cards, method and pack sections it touches, as paths and line ranges to read.",
+        annotations=READ_ONLY,
+    )
+    def design_context(task: str, limit: int = 8) -> str:
+        return _guard(lambda: context_mod.context(project(), task, limit))
+
+    @server.tool(
+        description="Check the design bookkeeping: kernel files current and unedited, reference cards "
+        "whole and indexed, screen specs on the screen map, every owner remark tagged ui logged with where it landed.",
+        annotations=READ_ONLY,
+    )
+    def design_check() -> str:
+        def call():
+            problems = check_mod.check_project(project())
+            return "\n".join("- %s" % p for p in problems) if problems else "design-brief: ok"
+        return _guard(call)
+
+    @server.tool(
+        description="Log an owner remark about the design. Writes the capture entry (unless `tag` names an "
+        "existing one) and the feedback-log row. `kind`: %s. `landed` is the link or path where the remark "
+        "was landed; land it first." % ", ".join(records.KINDS),
+        annotations=WRITES,
+    )
+    def design_remark(title: str, kind: str, landed: str = "", quote: str = "", tag: str = "", screen: str = "") -> str:
+        return _guard(lambda: records.remark(project(), title, kind, landed=landed, quote=quote, tag=tag, screen=screen))
+
+    @server.tool(
+        description="Write a reference card (one idea taken from another product) with the next number, and "
+        "its index row. `seen`: first-hand or second-hand; `verdict`: take, adapt, reject or parked. "
+        "Returns the card's path; fill its sections next.",
+        annotations=WRITES,
+    )
+    def design_card(
+        source: str, idea: str, problem: str = "", asked: str = "", seen: str = "second-hand",
+        verdict: str = "parked", target: str = "", evidence: str = "",
+    ) -> str:
+        return _guard(lambda: records.card(
+            project(), source, idea, problem=problem, asked=asked, seen=seen,
+            verdict=verdict, target=target, evidence=evidence,
+        ))
+
+    @server.tool(
+        description="Write a screen spec from the template and its row on the screen map. Returns the spec's path.",
+        annotations=WRITES,
+    )
+    def design_screen(name: str, purpose: str = "") -> str:
+        return _guard(lambda: records.screen(project(), name, purpose))
+
+    @server.tool(
+        description="Send a lesson that would hold in any project to the kernel's inbox, for its owner to "
+        "review. `layer`: method, or a pack (%s). Say what went wrong and what to do instead; anything that "
+        "names this project, its paths or its tags is refused." % ", ".join(available_packs()),
+        annotations=WRITES,
+    )
+    def design_learn(lesson: str, layer: str) -> str:
+        return _guard(lambda: learn_mod.learn(project(), lesson, layer))
+
+    @server.tool(
+        description="What `design-brief upgrade` would change in this project's kernel files (method, packs, skills). Writes nothing.",
+        annotations=READ_ONLY,
+    )
+    def design_upgrade_check() -> str:
+        def call():
+            result = install.sync(project(), write=False)
+            return "\n".join(result.lines()) or "kernel files are current"
+        return _guard(call)
+
+    return server
+
+
+def run(root: Path) -> None:
+    build_server(root).run("stdio")
