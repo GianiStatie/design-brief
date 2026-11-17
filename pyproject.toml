@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "design-brief"
-version = "0.3.0"
+version = "0.3.1"
 description = "A design method, platform packs and the bookkeeping around them, for working on an interface with an agent."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,7 +16,7 @@ design-brief = "designbrief.cli:main"
 
 [project.optional-dependencies]
 # The CLI needs nothing beyond the standard library. `mcp` is the server,
-# `browser` only the page pass of scan, which a system Chrome serves.
+# `browser` only the page pass of scan.
 mcp = ["mcp>=2.3"]
 browser = ["playwright>=1.40"]
 

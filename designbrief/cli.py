@@ -68,9 +68,12 @@ def cmd_screen(args) -> int:
     return 0
 
 
-
 def cmd_scan(args) -> int:
-    return scan_mod.run(args.arguments)
+    if args.kind == "contrast":
+        return scan_mod.run_contrast(args.fg, args.ground)
+    if args.kind == "css":
+        return scan_mod.run_css(args.files)
+    return scan_mod.run_page(args.target, args.widths, args.channel)
 
 
 def cmd_check(args) -> int:
@@ -162,9 +165,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_screen)
 
     p = sub.add_parser("scan", help="what arithmetic can judge: contrast, tap targets, text, overflow")
-    p.add_argument("arguments", nargs=argparse.REMAINDER,
-                   help="contrast <fg> <ground> | css <file.css> | page <url|file> [--widths 375,390,1280] [--channel chrome]")
     p.set_defaults(func=cmd_scan)
+    kinds = p.add_subparsers(dest="kind", required=True)
+    k = kinds.add_parser("contrast", help="the ratio of two colors, the first laid over the second")
+    k.add_argument("fg")
+    k.add_argument("ground")
+    k = kinds.add_parser("css", help="every color/background pair a stylesheet states")
+    k.add_argument("files", nargs="+")
+    k = kinds.add_parser("page", help="a page in a browser, at several widths; needs design-brief[browser]")
+    k.add_argument("target", help="a URL, or an HTML file")
+    k.add_argument("--widths", default="", help="CSS px, comma-separated (default: 375,390,1280)")
+    k.add_argument("--channel", default="chrome", help="the browser to drive: chrome, msedge, chromium")
 
     p = sub.add_parser("check", help="is the design bookkeeping still true?")
     p.add_argument("--kernel", action="store_true", help="check the kernel itself: packs against principles, the inbox")

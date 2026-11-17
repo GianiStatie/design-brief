@@ -84,6 +84,11 @@ def check_cards(project: Project) -> list[str]:
     return problems
 
 
+def _has_section(text: str, name: str) -> bool:
+    """A heading of that name, or a line that opens with it in bold."""
+    return bool(re.search(r"^#{1,6}\s*%s\s*$|^\s*[-*]?\s*\*\*%s[:.\s*]" % (name, name), text, flags=re.M | re.I))
+
+
 def check_screens(project: Project) -> list[str]:
     folder = project.path("screens")
     if not folder.exists():
@@ -101,12 +106,11 @@ def check_screens(project: Project) -> list[str]:
         spec = path.read_text(encoding="utf-8")
         if not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(path.stem), index):
             problems.append("%s: not on the screen map in %s" % (project.relative(path), project.relative(index_path)))
-        if "states" not in spec.lower():
-            problems.append("%s: no states listed; first visit, empty, loading, failed, locked, "
+        if not _has_section(spec, "States?"):
+            problems.append("%s: no States section; first visit, empty, loading, failed, locked, "
                             "and each control's rest, current, pressed, disabled" % project.relative(path))
         for heading in project.spec_sections:
-            if not re.search(r"^#{1,6}\s*%s\s*$|^\s*[-*]?\s*\*\*%s[:.\s*]" % (re.escape(heading), re.escape(heading)),
-                             spec, flags=re.M):
+            if not _has_section(spec, re.escape(heading)):
                 problems.append("%s: no `%s` section" % (project.relative(path), heading))
     link = project.link("%s/x.md" % project.rel("screens"))
     if link.startswith("[["):

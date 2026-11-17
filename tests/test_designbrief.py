@@ -282,7 +282,7 @@ class CliTest(ProjectCase):
         (self.project.path("screens") / "arrow.md").write_text("# Arrow\n")
         code, out = run(["--root", str(self.root), "check"])
         self.assertEqual(code, 1)
-        self.assertIn("no states listed", out)
+        self.assertIn("no States section", out)
         self.assertIn("2 problem(s)", out)
 
     def test_a_folder_not_set_up_says_so(self):
@@ -304,8 +304,8 @@ class SpecCheckTest(ProjectCase):
         return self.project
 
     def test_a_spec_with_no_states_fails(self):
-        self.write_spec("# Arrow\n## Purpose\nThe arrow points.\n")
-        self.assertIn("no states listed", "\n".join(check.check_project(self.project)))
+        self.write_spec("# Arrow\n## Purpose\nThe arrow restates what the United States said.\n")
+        self.assertIn("no States section", "\n".join(check.check_project(self.project)))
 
     def test_states_as_a_heading_or_as_a_bold_label_both_pass(self):
         self.write_spec("# Arrow\n## States\nEmpty, loading.\n")
@@ -358,33 +358,150 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(scan.text_threshold(19, True), scan.LARGE_RATIO)
         self.assertEqual(scan.text_threshold(19, False), scan.TEXT_RATIO)
 
+    def test_a_name_and_an_hsl_read_like_their_hex(self):
+        self.assertEqual(scan.parse_color("white"), (1.0, 1.0, 1.0, 1.0))
+        self.assertEqual(scan.parse_color("teal"), scan.parse_color("#008080"))
+        self.assertEqual(scan.parse_color("hsl(0 0% 100%)"), (1.0, 1.0, 1.0, 1.0))
+        self.assertEqual(scan.parse_color("hsla(120, 100%, 50%, 0.5)"), (0.0, 1.0, 0.0, 0.5))
+        self.assertIsNone(scan.parse_color("#1234567"))
+        self.assertIsNone(scan.parse_color("oklch(70% 0.1 200)"))
+
+    def css(self, text):
+        path = self.base / "stand.css"
+        path.write_text(text)
+        return scan.css_report(path)
+
     def test_a_stylesheet_reports_its_pairs(self):
-        css = self.base / "stand.css"
-        css.write_text(
-            ":root { --ink: #262d33; --paper: rgba(255, 253, 245, 0.6); }\n"
+        findings, unchecked = self.css(
+            ":root { --ink: #262d33; --paper: #fffdf5; }\n"
             ".sheet { color: var(--ink); background: var(--paper); }\n"
             ".sheet small { color: #999; background: #fff; font-size: 14px; }\n"
             ".sheet .title { color: #eee; background: #000; font-size: 25px; }\n"
             ".sheet .dusk { color: rgba(0, 0, 0, 0.4); background: #fff; }\n"
-            ".sheet .lost { color: #1234567; background: #fff; }\n"
         )
-        findings = scan.css_findings(css)
-        self.assertIn(".sheet small: #999 on #fff is 2.85:1, needs 4.5", findings)
-        self.assertIn(".sheet .dusk", "\n".join(findings))
-        self.assertEqual([f for f in findings if f.startswith(".sheet .title")], [])
-        self.assertIn(".sheet .lost: #1234567 on #fff — not readable as a CSS value", findings)
+        self.assertEqual(findings, [
+            ".sheet small: #999 on #fff is 2.85:1, needs 4.5",
+            ".sheet .dusk: rgba(0, 0, 0, 0.4) on #fff is 2.85:1, needs 4.5",
+        ])
+        self.assertEqual(unchecked, [])
+
+    def test_the_last_declaration_of_a_property_is_the_one_judged(self):
+        self.assertEqual(self.css(".a { color: #999; color: #000; background: #fff; }\n")[0], [])
+        self.assertEqual(len(self.css(".a { color: #000; color: #999; background: #fff; }\n")[0]), 1)
+
+    def test_only_a_known_unit_makes_text_large(self):
+        for size in ("90%", "2em", "30", "var(--big)"):
+            findings, _ = self.css(".a { color: #888; background: #fff; font-size: %s; }\n" % size)
+            self.assertIn("needs 4.5", findings[0], size)
+        for size in ("24px", "1.5rem", "18pt"):
+            self.assertEqual(self.css(".a { color: #888; background: #fff; font-size: %s; }\n" % size)[0], [], size)
+
+    def test_a_variable_set_below_its_use_is_read(self):
+        findings, unchecked = self.css(".a { color: var(--late); background: #fff; }\n:root { --late: #ddd; }\n")
+        self.assertEqual(findings, [".a: #ddd on #fff is 1.36:1, needs 4.5"])
+        self.assertEqual(unchecked, [])
+
+    def test_names_and_gradients_are_grounds_too(self):
+        findings, _ = self.css(
+            ".a { color: white; background: url(star#fff.png) no-repeat center / cover white; }\n"
+            ".b { color: #fff; background: linear-gradient(to right, #000, #eee); }\n"
+        )
+        self.assertEqual(findings, [
+            ".a: white on white is 1.00:1, needs 4.5",
+            ".b: #fff on #eee is 1.16:1, needs 4.5",
+        ])
+
+    def test_what_cannot_be_read_is_named_not_passed(self):
+        findings, unchecked = self.css(
+            ".a { color: var(--stand); background: #fff; }\n"
+            ".b { color: oklch(70% 0.1 200); background: #fff; }\n"
+            ".c { color: #000; background: rgba(255, 255, 255, 0.5); }\n"
+            ".d { color: mauve; background: #fff; }\n"
+            ".e { color: inherit; background: #fff; }\n"
+        )
+        self.assertEqual(findings, [])
+        self.assertEqual(len(unchecked), 4)
+        self.assertIn(".a: var(--stand) on #fff — var(--stand) is not set in this file", unchecked)
+        self.assertIn("lets through", unchecked[2])
+        code, out = run(["scan", "css", str(self.base / "stand.css")])
+        self.assertEqual(code, 0)
+        self.assertIn("0 finding(s), 4 not checked", out)
+
+    def test_alpha_is_laid_over_the_ground_given(self):
+        self.assertTrue(scan.ratio_report("rgba(255, 255, 255, 0.5)", "#808080").startswith("2.16:1"))
+        self.assertTrue(scan.ratio_report("rgba(255, 0, 0, 0.5)", "#fff").startswith("2.44:1"))
+        with self.assertRaises(DesignBriefError):
+            scan.ratio_report("#000", "rgba(255, 255, 255, 0.5)")
+
+    def test_widths_and_targets(self):
+        self.assertEqual(scan.parse_widths(""), [375, 390, 1280])
+        self.assertEqual(scan.parse_widths("320, 768"), [320, 768])
+        for bad in ("wide", "0", ","):
+            with self.assertRaises(DesignBriefError):
+                scan.parse_widths(bad)
+        page = self.base / "stand.html"
+        page.write_text("<p>Star Platinum</p>\n")
+        self.assertEqual(scan.target_url(str(page)), page.resolve().as_uri())
+        self.assertEqual(scan.target_url("stand.html", self.base), page.resolve().as_uri())
+        self.assertEqual(scan.target_url("localhost:5173/arrow"), "http://localhost:5173/arrow")
+        self.assertEqual(scan.target_url("https://speedwagon.example/"), "https://speedwagon.example/")
+        with self.assertRaises(DesignBriefError):
+            scan.target_url("requiem.html", self.base)
 
     def test_cli_exit_codes(self):
-        self.assertEqual(run(["--root", str(self.base), "scan", "contrast", "#000", "#fff"])[0], 0)
-        self.assertIn("21.00:1", run(["--root", str(self.base), "scan", "contrast", "#000", "#fff"])[1])
+        code, out = run(["scan", "contrast", "#000", "#fff"])
+        self.assertEqual(code, 0)
+        self.assertIn("21.00:1", out)
+        self.assertEqual(run(["scan", "contrast", "mauve", "#fff"])[0], 2)
         broken = self.base / "broken.css"
         broken.write_text(".card { color: #999; background: #fff; }\n")
-        self.assertEqual(run(["--root", str(self.base), "scan", "css", str(broken)])[0], 1)
         clean = self.base / "clean.css"
-        clean.write_text(":root { --ink: #262d33; --paper: #fffdf5; }\n.sheet { color: var(--ink); background: var(--paper); }\n")
-        self.assertEqual(run(["--root", str(self.base), "scan", "css", str(clean)])[0], 0)
-        self.assertEqual(run(["--root", str(self.base), "scan", "css", str(self.base / "gone.css")])[0], 2)
-        self.assertEqual(run(["--root", str(self.base), "scan", "page", "x.html"])[0], 2)
+        clean.write_text(".sheet { color: #262d33; background: #fffdf5; }\n")
+        self.assertEqual(run(["scan", "css", str(clean)])[0], 0)
+        self.assertEqual(run(["scan", "css", str(clean), str(broken)])[0], 1)
+        self.assertEqual(run(["scan", "css", str(self.base / "gone.css")])[0], 2)
+        self.assertEqual(run(["scan", "page", str(self.base / "gone.html")])[0], 2)
+        self.assertEqual(run(["scan", "page", str(clean), "--widths", "wide"])[0], 2)
+
+
+PAGE = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
+<body style="margin:0;font:16px sans-serif;background:#fff;color:#000">
+<label for=stand style="display:block">Stand name</label>
+<input id=stand style="font-size:16px;height:44px;width:200px">
+<input id=bare style="font-size:12px;height:44px;width:200px">
+<p>Read the <a href="#">Speedwagon report</a> first.</p>
+<button style="width:30px;height:20px;padding:0;border:0;background:#000;color:#fff">go</button>
+<div style="color:#ccc">Faint in a div</div>
+<p style="color:#ccc">Faint <b>mixed</b> line</p>
+<div style="background:linear-gradient(#000,#333);color:#fff">Over a gradient</div>
+<div style="width:700px;height:1px"></div>
+</body>
+"""
+
+
+@unittest.skipUnless(__import__("importlib").util.find_spec("playwright"), "needs design-brief[browser]")
+class PageTest(unittest.TestCase):
+    def test_a_page_is_judged_at_each_width(self):
+        base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, base)
+        (base / "stand.html").write_text(PAGE)
+        try:
+            findings, unchecked = scan.page_report(scan.target_url("stand.html", base), [390, 1280])
+        except DesignBriefError as error:
+            self.skipTest(str(error))
+        found = "\n".join(findings)
+        self.assertIn("390px: the page scrolls sideways: 700px of content in 390", found)
+        self.assertNotIn("1280px: the page scrolls sideways", found)
+        self.assertIn("390px: button “go” is 30x20, needs 44 each way", found)
+        self.assertNotIn("1280px: button", found)
+        self.assertNotIn("Speedwagon report” is", found)
+        self.assertEqual([f for f in findings if "has no name" in f],
+                         ["390px: input has no name or label", "1280px: input has no name or label"])
+        self.assertIn("390px: input is typed into at 12px", found)
+        for words in ("“Faint in a div” in div is 1.61:1", "“Faint line” in p is 1.61:1", "“mixed” in b is 1.61:1"):
+            self.assertIn(words, found)
+        self.assertNotIn("Over a gradient", found)
+        self.assertIn("390px: 1 text(s) over a picture, a gradient or a see-through ground", unchecked)
 
 
 @unittest.skipUnless(__import__("importlib").util.find_spec("mcp"), "needs design-brief[mcp]")
@@ -399,6 +516,22 @@ class ServeTest(ProjectCase):
             "design_context", "design_check", "design_remark", "design_card",
             "design_screen", "design_learn", "design_scan", "design_upgrade_check",
         })
+
+    def test_scan_answers_a_bad_request_in_words(self):
+        import asyncio
+        from designbrief import serve
+        server = serve.build_server(self.root)
+        (self.root / "stand.css").write_text(".a { color: #999; background: #fff; }\n")
+
+        def scan_with(**arguments):
+            return str(asyncio.run(server.call_tool("design_scan", arguments)))
+
+        self.assertIn("2.85:1", scan_with(mode="css", a="stand.css"))
+        self.assertIn("no such stylesheet", scan_with(mode="css", a="gone.css"))
+        self.assertIn("no such stylesheet", scan_with(mode="css", a=""))
+        self.assertIn("widths are whole numbers", scan_with(mode="page", a="stand.css", widths="wide"))
+        self.assertIn("neither a file nor a URL", scan_with(mode="page", a="gone.html"))
+        self.assertIn("not a color this reads", scan_with(mode="contrast", a="mauve", b="#fff"))
 
 
 if __name__ == "__main__":

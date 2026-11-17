@@ -7,7 +7,6 @@ Needs `design-brief[mcp]`.
 from __future__ import annotations
 
 from pathlib import Path
-import re
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
@@ -16,6 +15,7 @@ from . import check as check_mod, context as context_mod, install, learn as lear
 from .project import DesignBriefError, Project, available_packs
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+READS_PAGES = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 WRITES = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
 
 INSTRUCTIONS = (
@@ -71,23 +71,25 @@ def build_server(root: Path) -> MCPServer:
         return _guard(lambda: records.remark(project(), title, kind, landed=landed, quote=quote, tag=tag, screen=screen))
 
     @server.tool(
-        description="What arithmetic can judge, with no model: the contrast ratio of two colors (mode contrast, "
-        "a=foreground, b=ground), every color/background pair a stylesheet states (mode css, a=path), or the page "
-        "pass at several widths (mode page, a=url or file; optional widths, channel; needs the browser extra and a "
-        "system browser). Returns the findings; a fail is a finding, not an error.",
-        annotations=READ_ONLY,
+        description="What arithmetic can judge, with no model. `mode` contrast: the ratio of color `a` laid over "
+        "color `b`. `mode` css: every color/background pair the stylesheet at path `a` states. `mode` page: the "
+        "page at URL or file `a` in a browser at `widths` (CSS px, comma-separated): sideways scroll, tap targets, "
+        "contrast, names; needs the browser extra. Paths are from the project root. Lines starting `-` are "
+        "findings; lines starting `?` could not be judged.",
+        annotations=READS_PAGES,
     )
-    def design_scan(mode: str, a: str = "", b: str = "", widths: str = "", channel: str = "chrome") -> str:
+    def design_scan(mode: str, a: str, b: str = "", widths: str = "", channel: str = "chrome") -> str:
         def call():
             if mode == "contrast":
                 return scan_mod.ratio_report(a, b)
             if mode == "css":
-                findings = scan_mod.css_findings(Path(a))
-                return "\n".join("- %s" % f for f in findings) or "no findings in %s" % a
+                path = root / a
+                if not a or not path.is_file():
+                    raise DesignBriefError("no such stylesheet: %s" % (a or "(none given)"))
+                return scan_mod.lines(*scan_mod.css_report(path), a)
             if mode == "page":
-                list_widths = [int(w) for w in re.split(r"[, ]+", widths) if w.strip()] or None
-                findings, _ = scan_mod.page_findings(a, list_widths or list(scan_mod.DEFAULT_WIDTHS), channel or "chrome")
-                return "\n".join("- %s" % f for f in findings) or "no findings at %s" % widths
+                report = scan_mod.page_report(scan_mod.target_url(a, root), scan_mod.parse_widths(widths), channel or "chrome")
+                return scan_mod.lines(*report, a)
             raise DesignBriefError("mode is contrast, css or page")
         return _guard(call)
 

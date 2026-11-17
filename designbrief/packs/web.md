@@ -55,12 +55,12 @@ rules win.
   home bar, the keyboard or how a thumb reaches. What depends on those is
   unverified until it is tried on a phone, and the report says so.
 - **W-24** (M-12) The numbers are checked by arithmetic, not by eye:
-  `design-brief scan css` is run on every stylesheet (exit 1 on a fail), and
-  `scan page` covers the three sizes where a browser serves. The page pass
-  needs the optional `browser` extra and a system browser; nothing is paid
-  for and nothing is downloaded to install it. Neither replaces the checklist
-  or a person's look: they judge what was typed, and CSS text is not what the
-  browser paints.
+  `design-brief scan css` on each stylesheet, and `scan page` at the three
+  sizes where a browser can be driven. Tap targets are judged at phone
+  widths, and a link inside a line of text is left out. A line marked `?` was
+  not judged (a colour set in another file, text over a picture): look at
+  those. The stylesheet pass reads what was typed, not what the browser
+  paints, so neither pass replaces the checklist.
 
 ## Before a screen ships
 

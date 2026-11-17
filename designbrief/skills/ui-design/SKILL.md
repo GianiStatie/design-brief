@@ -32,14 +32,22 @@ kernel: never edit them here. The project's own docs win a conflict with them.
    Write the difference list against the rules. Small, medium or large is the
    size of the largest difference you fix.
 3. **Design what the size asks for.** Large: spec and wireframe, three
-   mockups that differ in kind, shown side by side, merged by the owner.
+   mockups shown side by side and merged by the owner; any two share at most
+   one of layout, type, colour and key image. Put nothing on a screen that
+   nobody decided (M-20): a price, a rule, a number or a claim you would have
+   to make up goes in the spec's "Not decided" with the question for the
+   owner, and stays off the screen.
    Between stops, work in rounds (`method/process.md` § Rounds): show only
    what the remarks are about, turn each "it's off" into a check.
 4. **Build in the system.** The theme or kit before the screen; content
    before decoration (`method/principles.md`, M-17 and M-18, and the pack).
-5. **Check before showing** (`method/validation.md` § The checklist, then each
-   pack's "Before a screen ships"). Fix broken rules; a taste call that would
-   change something the owner has seen is a question, not a change.
+5. **Check before showing.** Take off what the screen does not need. Run
+   `design-brief scan` where the pack calls for it, then the checklist
+   (`method/validation.md` § The checklist) and each pack's "Before a screen
+   ships". Write what you find as findings (§ Findings): each names the rule
+   it breaks; one that names none is a question for the owner or a missing
+   rule. Fix broken rules; a taste call that would change something the
+   owner has seen is a question, not a change.
 6. **Report:** the size, the pillars touched, what using the screen showed
    before and after, the differences left with their sizes, and any conflict
    as a numbered list with a recommendation.
@@ -69,6 +77,9 @@ capture tag, date, round number or story. The log row keeps the reason.
 ```bash
 design-brief screen "<name>"     # a spec from the template, and its row in the screen map
 design-brief check               # cards, screens, the feedback log, kernel files
+design-brief scan contrast "<text color>" "<ground color>"
+design-brief scan css <file.css>          # every color pair the stylesheet states
+design-brief scan page <url or file>      # a page in a browser, at phone and desk widths
 ```
 
 ## What you learn here that is not about here

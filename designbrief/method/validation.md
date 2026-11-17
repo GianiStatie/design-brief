@@ -14,7 +14,7 @@ each is done on its platform.
 | First-click test | Wrong placement or labels | Wireframes, the finished screen. Needs people who have not seen it |
 | Task test, thinking aloud | Confusion, dead ends | Each validation round |
 | Usage data | Where real users hesitate or leave | Once there is a build in other hands |
-| Arithmetic, no model: `design-brief scan` | A grey that fails 4.5:1, a target under its size, a page wider than the screen, a picture with no name | Any screen, on request and in CI (exit 1). The core is standard library; the page pass needs the `browser` extra |
+| Arithmetic, no model: `design-brief scan` | A grey that fails 4.5:1, a target under its size, a page wider than the screen, a picture or a control with no name | Any screen, on request and in CI (exit 1 on a finding). What it could not read it lists as not checked, and those are still looked at by eye. The core is standard library; the page pass needs the `browser` extra |
 
 - **"It looks amateur"** is caught by the squint, the 5-second look, the side
   by side and before/after pairs.
@@ -53,9 +53,9 @@ Then the lines of each pack the project uses.
 ## Findings
 
 A review returns findings, and a finding names its rule. One row each, in
-this shape, ordered by severity and in the checklist's order above — what a
-spacing problem is depends on the hierarchy being settled, so hierarchy
-comes first.
+this shape, ordered by severity, then in the checklist's order above:
+hierarchy is settled before spacing, since what counts as a spacing problem
+depends on it.
 
 | Severity | Rule | What is there now | What to do |
 |---|---|---|---|
@@ -69,8 +69,6 @@ comes first.
 - **A review ends with a Systemic section**, for the whole rather than a part
   — a missing spacing scale, a token typed by hand everywhere — and names the
   rule that would stop it coming back.
-
-## Where these come from
 
 ## A playtest script (20 to 30 minutes)
 
