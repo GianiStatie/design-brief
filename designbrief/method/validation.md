@@ -62,3 +62,12 @@ Then the lines of each pack the project uses.
 
 One row per event: time, screen, task, what they did or said word for word,
 what was expected, severity, the pillar or principle, a fix idea.
+
+## Where these come from
+
+Read the source when a method's use is in doubt; flag what you take from
+memory instead.
+
+- Three designs, merged: https://www.nngroup.com/articles/parallel-and-iterative-design/
+- The squint test: https://www.lukew.com/ff/2013/evaluating-user-interfaces-with-the-squint-test
+- Text size, contrast and focus in games: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112

@@ -77,3 +77,10 @@ the engine and nothing else. The project's own rules and style guide win.
 - [ ] `ui_cancel` goes back from every control (G-05)
 - [ ] No new `theme_override_*`; no hand-tuned offset (G-09, G-10)
 - [ ] The scripted walk's log, before and after, is in the report (G-21)
+
+## Sources
+
+- Whole-number scaling and stretch modes: the engine's docs,
+  `tutorials/rendering/multiple_resolutions`
+  (https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html)
+- Focus and keyboard or pad navigation: `tutorials/ui/gui_navigation`

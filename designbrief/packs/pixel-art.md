@@ -53,3 +53,7 @@ nothing else. The project's own rules win.
 - [ ] The audit passes: centring, ornaments, fixed columns (P-21)
 - [ ] The squint: the current item leads; decoration recedes (P-07)
 - [ ] Decoration only on an approved base, at least half of each in view (P-12)
+
+## Sources
+
+- One pixel size: https://saint11.art/blog/consistency/ and https://pixor.art/learn/mixels/
