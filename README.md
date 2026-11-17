@@ -67,8 +67,9 @@ Everything is committed with the project, so an upgrade is a diff to review.
 
 `check` fails when a kernel file is behind or was edited, a reference card
 lacks a field or a section or its index row, a second-hand reference is
-marked `take` or `adapt`, a screen spec is off the screen map, or a capture
-entry tagged `ui` has no feedback-log row saying where it landed.
+marked `take` or `adapt`, a screen spec is off the screen map, a capture
+entry tagged `ui` has no feedback-log row saying where it landed, or a skill
+carries a capture tag: a skill says what to do now, and the log keeps why.
 
 The server offers the same as tools: `design_context`, `design_check`,
 `design_remark`, `design_card`, `design_screen`, `design_learn`,

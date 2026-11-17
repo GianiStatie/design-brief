@@ -183,6 +183,17 @@ class RecordsTest(ProjectCase):
         self.assertEqual(records.cells(row)[-1], "[[decisions/D-1|the decision]]")
 
 
+class SkillTest(ProjectCase):
+    def test_a_capture_tag_in_a_skill_fails_and_one_in_an_example_does_not(self):
+        skill = self.root / ".claude/skills/stand-ui/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("# Stand UI\n\nFormat:\n\n```markdown\n## C-2026-11-02-01 — title\n```\n")
+        self.assertEqual(check.check_skills(self.project), [])
+        skill.write_text("# Stand UI\n\nKeep the arrow small (C-2026-11-02-01).\n")
+        (problem,) = check.check_skills(self.project)
+        self.assertIn(".claude/skills/stand-ui/SKILL.md carries 1 capture tag(s)", problem)
+
+
 class ContextTest(ProjectCase):
     def test_pillars_lead_and_the_task_ranks_the_rest(self):
         records.screen(self.project, "Stand select", "pick a Stand")

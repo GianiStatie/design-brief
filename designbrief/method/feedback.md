@@ -15,7 +15,7 @@ lost by the next session.
    | Direction | "it should feel like…" | The brief: pillars, is / is not, references |
    | Rule | "these always go behind…" | The project's rules |
    | Checkable | "no outlines on…" | An automated check |
-   | Workflow | "always show me a before/after" | The project's design skill, or its agent instructions |
+   | Workflow | "always show me a before/after" | The project's design skill, or its agent instructions, as an instruction only (below) |
    | One-off | "this row is cramped" | That screen's spec, or the backlog |
 
 3. **Check** it against the pillars, the rules and the decisions. Do what was
@@ -30,6 +30,23 @@ lost by the next session.
 
 `design-brief check` fails when a capture entry tagged `ui` has no row in the
 log, or when a row does not say where it landed.
+
+## A skill says what to do now
+
+A remark that lands in a skill, or in the agent's instructions, lands as the
+instruction and nothing else. No capture tag, date, round number, quote of
+the owner or story of what went wrong: the log row and the decision keep
+those, and are where a reader who wants the reason looks.
+
+An agent reads a skill as a list of things to do. A tag it cannot open, an
+anecdote about an earlier round or a rule's whole history reads as more
+things to do, or as doubt about the rule, and a weaker agent trips on it.
+The test for a line in a skill: would the agent act differently without it?
+If not, it belongs in the log.
+
+When a skill has grown this way, move the skill as it stands to the
+project's archive, then rewrite it as instructions. `design-brief check`
+fails on a skill with a capture tag in it.
 
 ## When the owner names something they like
 

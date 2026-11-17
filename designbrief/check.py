@@ -12,11 +12,12 @@ from pathlib import Path
 
 from . import learn
 from .install import sync
-from .project import PACKAGE, Project
+from .project import PACKAGE, SKILL_REL, Project
 from .records import SEEN, STATUSES, TAG, VERDICTS, cells
 
 CARD_FIELDS = ("id", "source", "asked", "problem", "seen", "evidence", "verdict", "target", "status")
 ENTRY = re.compile(r"^## (C-\d{4}-\d{2}-\d{2}-\d{2})\b.*$", re.M)
+FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 LANDED = re.compile(r"\[\[|`[^`]+`|\]\(")
 PRINCIPLE = re.compile(r"^- \*\*(M-\d{2})\*\* (.*)$")
 PACK_RULE = re.compile(r"^- \*\*([A-Z]-\d{2})\*\* \(([^)]*)\) (.*)$")
@@ -149,6 +150,21 @@ def check_feedback(project: Project) -> list[str]:
     return problems
 
 
+def check_skills(project: Project) -> list[str]:
+    """A skill is instructions: a capture tag in one is history that belongs in the log."""
+    problems = []
+    for path in sorted((project.root / SKILL_REL).glob("*/SKILL.md")):
+        prose = FENCE.sub("", path.read_text(encoding="utf-8"))
+        tags = TAG.findall(prose)
+        if tags:
+            problems.append(
+                "%s carries %d capture tag(s) (%s…): a skill says what to do now; the reason "
+                "stays in the feedback log (.design-brief/method/feedback.md)"
+                % (project.relative(path), len(tags), tags[0])
+            )
+    return problems
+
+
 def check_project(project: Project) -> list[str]:
     problems = []
     for key in ("compass", "direction", "rules", "feedback_log"):
@@ -158,6 +174,7 @@ def check_project(project: Project) -> list[str]:
     problems += check_cards(project)
     problems += check_screens(project)
     problems += check_feedback(project)
+    problems += check_skills(project)
     return problems
 
 

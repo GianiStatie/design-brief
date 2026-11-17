@@ -61,6 +61,9 @@ which writes the capture entry (pass `--tag C-…` if one exists already) and
 the feedback-log row. Never answer a remark with a code change alone. Say
 back an ambiguous remark before acting on it.
 
+When a remark lands in a skill, write the instruction and nothing else: no
+capture tag, date, round number or story. The log row keeps the reason.
+
 ## New things
 
 ```bash
