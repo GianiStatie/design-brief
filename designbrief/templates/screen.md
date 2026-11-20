@@ -17,7 +17,7 @@ _First, second, third: what should win the squint._
 ## States
 
 _First visit, empty, loading, failed, locked. Per control: rest, current,
-pressed, disabled._
+pressed, disabled. One that cannot happen: "Does not apply:" and why._
 
 ## Input
 
@@ -40,3 +40,16 @@ for the owner. Each is off the screen until it is answered._
 
 | Round | Date | Remark | What changed | Kept |
 |---|---|---|---|---|
+
+## Record
+
+_For the last medium or large change. Each line: a path or a link, "does not
+apply:" and why, or "not done:" and why._
+
+- Difference list: not done: not built yet
+- Used, before and after: not done: not built yet
+- Before/after pair: not done: not built yet
+- Compass: not done: not built yet
+- Findings: not done: not built yet
+- Subtraction pass: not done: not built yet
+- Owner has used it: not done: not built yet

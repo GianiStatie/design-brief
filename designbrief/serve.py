@@ -86,7 +86,7 @@ def build_server(root: Path) -> MCPServer:
                 path = root / a
                 if not a or not path.is_file():
                     raise DesignBriefError("no such stylesheet: %s" % (a or "(none given)"))
-                return scan_mod.lines(*scan_mod.css_report(path), a)
+                return scan_mod.lines(*scan_mod.stylesheet_report(path), a)
             if mode == "page":
                 report = scan_mod.page_report(scan_mod.target_url(a, root), scan_mod.parse_widths(widths), channel or "chrome")
                 return scan_mod.lines(*report, a)

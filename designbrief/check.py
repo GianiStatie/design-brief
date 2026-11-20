@@ -89,6 +89,27 @@ def _has_section(text: str, name: str) -> bool:
     return bool(re.search(r"^#{1,6}\s*%s\s*$|^\s*[-*]?\s*\*\*%s[:.\s*]" % (name, name), text, flags=re.M | re.I))
 
 
+RECORD_LINE = re.compile(r"^\s*[-*]\s*(?:\*\*)?([^:*\n]+?)(?:\*\*)?:(?:\*\*)?[ \t]*(.*)$", re.M)
+NOT_DONE = re.compile(r"^not done\b", re.I)
+
+
+def record_lines(spec: str) -> list[tuple]:
+    """Each `- Name: value` line of a spec's Record section."""
+    section = re.search(r"^#{1,6}\s*Record\s*$(.*?)(?=^#{1,6}\s|\Z)", spec, flags=re.M | re.S)
+    return RECORD_LINE.findall(section.group(1)) if section else []
+
+
+def open_records(project: Project) -> list[str]:
+    """Record lines that say a step was not done: listed, not failed."""
+    notes = []
+    folder = project.path("screens")
+    for path in sorted(folder.glob("*.md")) if folder.exists() else []:
+        for name, value in record_lines(path.read_text(encoding="utf-8")):
+            if NOT_DONE.match(value.strip()):
+                notes.append("%s: %s — %s" % (project.relative(path), name.strip(), value.strip()))
+    return notes
+
+
 def check_screens(project: Project) -> list[str]:
     folder = project.path("screens")
     if not folder.exists():
@@ -112,6 +133,12 @@ def check_screens(project: Project) -> list[str]:
         for heading in project.spec_sections:
             if not _has_section(spec, re.escape(heading)):
                 problems.append("%s: no `%s` section" % (project.relative(path), heading))
+        for name, value in record_lines(spec):
+            if not value.strip():
+                problems.append(
+                    "%s: Record has nothing for `%s`; a path, \"does not apply: why\" or \"not done: why\""
+                    % (project.relative(path), name.strip())
+                )
     link = project.link("%s/x.md" % project.rel("screens"))
     if link.startswith("[["):
         for stem in re.findall(r"\[\[%s([\w-]+)[\]|#]" % re.escape(link[2:-3]), index):

@@ -27,6 +27,12 @@ Rules:
   article, a review or memory is `seen: second-hand`, and its verdict stays
   `parked` until someone has looked at the real thing. Never describe a screen
   you did not see as if you had.
+- **A layout can be seen through the DOM.** Where no one can look at a
+  screen, drive the real thing in a browser as its guest and read its DOM:
+  the boxes, the labels, the test ids, what a tap opens. That is first-hand
+  for a question of layout, and a card parked for want of a look can move on
+  it. What the DOM cannot show (colour on the eye, motion, sound) still waits
+  for frames or the owner's own look, and so does a flow behind a sign-in.
 - **Motion needs frames.** A still cannot show it. Ask the owner for a clip,
   cut frames from it, read a run of them, and count frames for durations.
 - **The source's name stays out of the principle.** If the sentence only makes
@@ -81,6 +87,14 @@ status: proposed | proven | kept | dropped
 
 `status` moves `proposed` → `proven` (the test ran) → `kept` or `dropped` (the
 owner decided).
+
+## The short answer
+
+"How do others do this?" is a question, not a borrowing, and gets an answer
+in the same reply: three products that solve the problem, for each what it
+does and why that works there, and which fits here by the compass. Say what
+was seen and what is from memory. No card is written unless the owner then
+wants one of them; that one starts the method above at step 2.
 
 ## What to tell the owner
 

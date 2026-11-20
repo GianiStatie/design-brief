@@ -6,7 +6,9 @@ project, and the lesson.
 
 - A lesson joins `designbrief/method/` or a pack when a second project has
   sent the same one (`design-brief inbox` counts the projects per layer), or
-  when the owner approves it.
+  when the owner approves it. The approval may be standing: a project whose
+  agent instructions say its lessons are approved has them folded in by the
+  session that sent them, left uncommitted for the owner to read.
 - Promoting one is an edit to the method or the pack in the kernel's own
   words, the inbox file deleted in the same change, and a version bump.
 - A lesson that turns out to be one project's taste is deleted.

@@ -21,6 +21,9 @@ Before the first mockup the project has, in its own docs:
 The brief is done when the owner can reject a mockup by naming the pillar it
 breaks.
 
+The spacing scale, the type sizes and the palette are built once, from that
+direction, before the first screen is finished (`system.md`).
+
 ## Change sizes
 
 Size a change before starting it, from a difference list, not from the
@@ -42,6 +45,12 @@ done.
 every control pressed, every state reached. A still hides what only shows on
 focus, on hover or on failure. The report of a change carries what using it
 showed, before and after.
+
+**A step skipped is said, not hidden.** A medium or large change leaves its
+difference list, what using the screen showed, its before/after pair and its
+findings in the spec's Record (`templates.md`), each as a path, or as "not
+done" with the reason. `design-brief check` fails a Record with an empty
+line and lists the ones not done.
 
 **When a request breaks a rule,** name the pillar or rule and offer a version
 that fits. If the owner keeps the request, it becomes a dated decision and the
@@ -81,8 +90,14 @@ remarks since the last.
 - **A new layer, background or motion gets two rounds, its riskiest form
   first:** in motion, in the running product, at real size. Then the owner
   keeps or drops it.
-- **Two rounds that stall on taste call for research:** find how the real
-  thing works, and write it down as rules before the next round.
+- **Two rounds that stall on taste call for research.** A round stalls when
+  its remark is about the same part as the round before and the round table
+  shows neither kept. At the second, stop changing the screen: find how the
+  real thing works, write it down as rules, and bring two or three options
+  side by side instead of a third guess.
+- **A set of rounds that ends in a revert is recorded,** as one row saying
+  what was tried and what it showed. Before reverting, ask which parts the
+  owner would keep; a revert of everything loses the ones they liked.
 - **Freeze when what is left can only be judged in use:** real size, motion,
   sound, a real device. After the freeze, changes come from before/after pairs
   of the built screen, not from another mockup.
@@ -101,6 +116,12 @@ by side in one image. Say what has changed in the product itself; at a mockup
 stop, nothing yet. Report the remarks since the last stop, where each landed,
 and the conflicts found.
 
+A stop reaches the owner in a form they can open: each image at a path the
+message states, or attached; rendered from the tree as it is now, with the
+commit named; and for anything to be used, not looked at, the one command
+that runs it. A stop that points at a stale build or a file the owner cannot
+find has not happened.
+
 ## With the owner
 
 - **Say back an ambiguous remark** before acting on it, naming the image and
@@ -113,6 +134,15 @@ and the conflicts found.
   earlier instructions before acting on it.
 - **A reviewer that rules on taste adds noise.** Use the checklist, then the
   owner.
+- **When the owner hands the taste call over** ("do what you think is best"),
+  it covers what they named: a round, a screen, a pass. Pick by the pillars,
+  write each pick as one line with the pillar that decided it, and show the
+  result as a before/after so any pick can be reversed. It does not lift a
+  review stop for a large change, and it ends with the thing it was given
+  for.
+- **A question about how others do it is not a borrowing.** Answer it short
+  (`references.md` § The short answer); the full teardown starts when
+  something is to be taken.
 
 ## Roles
 

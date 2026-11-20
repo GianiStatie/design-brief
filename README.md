@@ -61,8 +61,9 @@ Everything is committed with the project, so an upgrade is a diff to review.
 | `card --source S --idea I …` | a reference card with the next number, and its index row |
 | `screen "<name>"` | a screen spec from the template, and its row on the screen map |
 | `scan contrast A B` | the contrast ratio of color A laid over color B, with the text, large-text and AAA verdicts |
-| `scan css <file.css>…` | every color/background pair each file states, against 4.5:1 and 3:1; exit 1 on a finding |
+| `scan css <file.css>…` | every color/background pair each file states, against 4.5:1 and 3:1, and how the file is typed against the web pack: hover and motion inside their queries, the outline, `transition: all` and `ease-in`, text in px, a tap highlight taken off with no press state; exit 1 on a finding |
 | `scan page <url\|file> [--widths 375,390,1280] [--channel chrome]` | a page in a browser: sideways scroll, tap targets, contrast, names, at each width; exit 1 on a finding; needs `design-brief[browser]` |
+| `scan godot [dir] [--ground C…] [--font-sizes 8,16,32] [--pixel] [--max-overrides N]` | a Godot project's themes, scenes and project file, read as text with no engine: text colours against each ground, font sizes, override counts, negative spacing, and with `--pixel` fractional scales and the stretch mode; exit 1 on a finding |
 | `check [--kernel]` | is the bookkeeping still true? |
 | `learn --layer method\|<pack> "<lesson>"` | send a lesson to the kernel's inbox |
 | `inbox` | the lessons waiting in the kernel |
@@ -71,7 +72,9 @@ Everything is committed with the project, so an upgrade is a diff to review.
 `check` fails when a kernel file is behind or was edited, a reference card
 lacks a field or a section or its index row, a second-hand reference is
 marked `take` or `adapt`, a screen spec is off the screen map or has no
-States section (a heading, or a line that opens with it in bold), a capture entry tagged `ui` has no feedback-log row saying where it
+States section (a heading, or a line that opens with it in bold), a spec's
+Record has a line with nothing on it (a line that says "not done:" is listed
+with a `?` and does not fail), a capture entry tagged `ui` has no feedback-log row saying where it
 landed, or a skill carries a capture tag: a skill says what to do now, and
 the log keeps why.
 
@@ -81,7 +84,11 @@ The server offers the same as tools: `design_context`, `design_check`,
 
 `scan` prints a finding as `- ` and what it could not judge as `? `: a color
 set in another file, a color format it does not read, text over a picture.
-It reads hex, `rgb()`, `hsl()` and the basic color names. `scan contrast` and
+It reads hex, `rgb()`, `hsl()` and the basic color names. A finding about how
+a stylesheet is typed names its line and the pack rule it is held to; where
+the project's own rule differs, a comment in or just above the rule,
+`/* design-brief: allow W-07 — the reason */`, takes that one off, and a
+comment with no reason does not. `scan contrast` and
 `scan css` are standard library alone. `scan page` needs
 `design-brief[browser]`, which installs the free playwright package, and a
 Chrome on the machine; without one, `playwright install chromium` downloads a

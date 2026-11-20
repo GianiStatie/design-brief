@@ -19,20 +19,29 @@ the engine and nothing else. The project's own rules and style guide win.
 - **G-04** (M-05) A Button draws its state style, then its focus style, then
   its text: an opaque focus texture hides the label. Make the focus style an
   overlay, or the state style itself.
-- **G-05** (M-06) The way back is the `ui_cancel` action, bound for keys, the
-  pad and the mouse, with a visible control for touch.
+- **G-05** (M-06) The way back is the `ui_cancel` action for keys and the pad,
+  handled on every screen, sheets and overlays included. A pointer has no
+  button for it: the mouse and touch get a visible control.
 - **G-06** (M-09) Sizes are in canvas pixels, at the project's base resolution
-  and stretch mode, not screen pixels. Decide target sizes at that canvas, for
-  the pad and the pointer both.
+  and stretch mode, not screen pixels. Decide target sizes at that canvas and
+  write them in the project's rules. As a start, to be overruled by the
+  project: a touch target is 9 mm on the smallest supported screen, worked
+  back to canvas pixels; a pointer target is as tall as a line of body text
+  and its padding; text is at least 1/40 of the canvas height where it is
+  read from a couch and 1/60 at a desk.
 - **G-07** (M-11) A tween that is running when a press arrives is finished at
   once, then the press acts. The reduce-motion switch is a setting the game
   owns; the engine does not read the system's.
 - **G-08** (M-14) There is no screen reader to rely on in practice: pair every
-  icon with a word, and show a legend of the device's own glyphs for the
-  actions on screen.
+  icon with a word, on the control or in a legend that is on screen with it,
+  and show the glyphs of the device used last for the actions on screen. A
+  tool whose controls are icons alone names each one where the pointer or the
+  focus is.
 - **G-09** (M-17) Lay out with containers and theme constants: one margin
   container at the screen edge, one spacing scale. No negative margins,
-  hand-tuned offsets or spacers sized by eye.
+  hand-tuned offsets or spacers sized by eye. An offset measured from the art
+  (its inked pixels, a frame's printed edge) is allowed as a named constant
+  that says what was measured.
 - **G-10** (M-18) Change the theme before the scene: a missing style is a new
   role-named type variation, a new colour a new palette role first.
   `theme_override_*` in a scene is for a true one-off; count them in a test
@@ -48,6 +57,12 @@ the engine and nothing else. The project's own rules and style guide win.
 - **G-14** (platform-only) A theme that code rewrites at runtime is shared by
   every user of that resource. A test that inspects one loads a fresh copy
   (`ResourceLoader.CACHE_MODE_IGNORE`) or duplicates it.
+- **G-15** (platform-only) For pixel art the window stretches by whole
+  numbers (`scale_mode` integer), textures filter nearest by default, and
+  pixel fonts are imported with no antialiasing and no subpixel positioning.
+- **G-16** (M-08) A layer that is not a screen of its own still has a spec: a
+  HUD, on-screen controls, a sheet over the game, a first-time guide. Its
+  states are the game states it shows through (playing, paused, won, lost).
 
 ## Seeing and using a screen
 
@@ -69,12 +84,17 @@ the engine and nothing else. The project's own rules and style guide win.
   `CanvasGroup` fade against a real render before relying on it; layers that
   must fade as one may need pre-blending over a known ground.
 
+`design-brief scan godot` reads the themes, scenes and project file with no
+engine: text colours against a ground, font sizes, override counts, negative
+spacing and, with `--pixel`, fractional scales and the stretch mode.
+
 ## Before a screen ships
 
 - [ ] Opens with the primary focused; never focus on a disabled control (G-02)
 - [ ] Mouse, then key: one highlight each time (G-01)
 - [ ] No engine-default focus box anywhere (G-03)
-- [ ] `ui_cancel` goes back from every control (G-05)
+- [ ] `ui_cancel` goes back from every control, and a pointer has a visible
+      way back (G-05)
 - [ ] No new `theme_override_*`; no hand-tuned offset (G-09, G-10)
 - [ ] The scripted walk's log, before and after, is in the report (G-21)
 

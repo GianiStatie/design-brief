@@ -73,6 +73,9 @@ def cmd_scan(args) -> int:
         return scan_mod.run_contrast(args.fg, args.ground)
     if args.kind == "css":
         return scan_mod.run_css(args.files)
+    if args.kind == "godot":
+        return scan_mod.run_godot(args.dir or _root(args), sum(args.ground, []), args.font_sizes,
+                                  args.pixel, args.max_overrides)
     return scan_mod.run_page(args.target, args.widths, args.channel)
 
 
@@ -82,6 +85,8 @@ def cmd_check(args) -> int:
         problems = check_mod.check_kernel(inbox=(home / "inbox") if home else None)
     else:
         problems = check_mod.check_project(_project(args))
+        for note in check_mod.open_records(_project(args)):
+            print("? %s" % note)
     for problem in problems:
         print("- %s" % problem)
     print("%d problem(s)" % len(problems) if problems else "design-brief: ok")
@@ -172,6 +177,13 @@ def build_parser() -> argparse.ArgumentParser:
     k.add_argument("ground")
     k = kinds.add_parser("css", help="every color/background pair a stylesheet states")
     k.add_argument("files", nargs="+")
+    k = kinds.add_parser("godot", help="a Godot project's scenes and themes, read as text; needs no engine")
+    k.add_argument("dir", nargs="?", default="", help="the folder to read (default: the project)")
+    k.add_argument("--ground", action="append", nargs="+", default=[], metavar="COLOR",
+                   help="a color text sits on; several may follow")
+    k.add_argument("--font-sizes", default="", help="the sizes text may have, comma-separated")
+    k.add_argument("--pixel", action="store_true", help="pixel art: hold scaling to whole numbers")
+    k.add_argument("--max-overrides", type=int, default=None, help="the most `theme_override_*` lines allowed")
     k = kinds.add_parser("page", help="a page in a browser, at several widths; needs design-brief[browser]")
     k.add_argument("target", help="a URL, or an HTML file")
     k.add_argument("--widths", default="", help="CSS px, comma-separated (default: 375,390,1280)")

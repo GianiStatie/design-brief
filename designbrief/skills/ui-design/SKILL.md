@@ -8,6 +8,18 @@ description: Use when designing, changing or reviewing this project's interface 
 The owner decides what and why, and has the last word on taste. You decide
 how, build, and check your work before showing it.
 
+## Never skipped
+
+Whatever the size of the task and however sure you are:
+
+1. Read the screen's spec and the project's rules before changing anything.
+2. Use the screen before and after: press through it, do not look at a still.
+3. Write the difference list, and say which differences you are leaving.
+4. A remark from the owner lands in a doc, a rule or a check, not only in code.
+5. Say what you did not do or could not judge. Never report a look you did
+   not take as passed (`method/validation.md` § When the agent cannot judge
+   an image).
+
 ## Sources
 
 - **Primary:** `design-brief context "<the task>"` (or the `design_context`
@@ -41,6 +53,8 @@ kernel: never edit them here. The project's own docs win a conflict with them.
    what the remarks are about, turn each "it's off" into a check.
 4. **Build in the system.** The theme or kit before the screen; content
    before decoration (`method/principles.md`, M-17 and M-18, and the pack).
+   A project with no spacing scale, type sizes or palette roles yet builds
+   them first (`method/system.md`).
 5. **Check before showing.** Take off what the screen does not need. Run
    `design-brief scan` where the pack calls for it, then the checklist
    (`method/validation.md` § The checklist) and each pack's "Before a screen
@@ -50,9 +64,12 @@ kernel: never edit them here. The project's own docs win a conflict with them.
    owner has seen is a question, not a change.
 6. **Report:** the size, the pillars touched, what using the screen showed
    before and after, the differences left with their sizes, and any conflict
-   as a numbered list with a recommendation.
-7. **Update the docs:** the screen's spec (and its round table), the rules if
-   one was set, and run `design-brief check`.
+   as a numbered list with a recommendation. At a review stop, give each
+   image's path and the command that runs the build (`method/process.md`
+   § Review stops).
+7. **Update the docs:** the screen's spec (its round table, and its Record
+   for a medium or large change), the rules if one was set, and run
+   `design-brief check`.
 
 ## When the owner comments on the interface
 
@@ -78,8 +95,9 @@ capture tag, date, round number or story. The log row keeps the reason.
 design-brief screen "<name>"     # a spec from the template, and its row in the screen map
 design-brief check               # cards, screens, the feedback log, kernel files
 design-brief scan contrast "<text color>" "<ground color>"
-design-brief scan css <file.css>          # every color pair the stylesheet states
+design-brief scan css <file.css>          # every color pair the stylesheet states, and how it is typed
 design-brief scan page <url or file>      # a page in a browser, at phone and desk widths
+design-brief scan godot [dir] --ground "<color>"   # a Godot project's themes and scenes, read as text
 ```
 
 ## What you learn here that is not about here

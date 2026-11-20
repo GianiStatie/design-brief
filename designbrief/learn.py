@@ -91,7 +91,11 @@ def learn(project: Project, lesson: str, layer: str, today: str = "", home: Path
         encoding="utf-8",
     )
     if home:
-        return "written to the kernel's inbox, uncommitted, for its owner to review: %s" % path
+        return (
+            "written to the kernel's inbox, uncommitted, for its owner to review: %s\n"
+            "Nothing in the kernel has changed yet: a lesson joins the method or a pack when it is promoted."
+            % path
+        )
     return (
         "no kernel checkout on this machine (set %s to one): kept in %s until it can be sent"
         % (HOME_ENV, project.relative(path))

@@ -31,6 +31,14 @@ lost by the next session.
 `design-brief check` fails when a capture entry tagged `ui` has no row in the
 log, or when a row does not say where it landed.
 
+**A pick is not a remark.** An answer to options the agent showed ("the
+second", "yes", a letter) is recorded where the question was: one line in
+the round's row, and the owner's words in one capture entry for the whole
+stop, not one each. It gets no decision of its own; a decision records a
+sign-off, a freeze or a rule. A pick that comes with a reason ("the second,
+the first is too loud") carries a remark, and the reason goes through the
+loop.
+
 ## A skill says what to do now
 
 A remark that lands in a skill, or in the agent's instructions, lands as the
@@ -62,3 +70,9 @@ caveat that cost a round), send it with `design-brief learn`, written so that
 nothing in it says which project it came from. It waits in the kernel's inbox;
 it joins the method or a pack once a second project hits it, or the kernel's
 owner approves it.
+
+Sending a lesson changes nothing yet, and the report says so: "sent, waiting
+in the inbox", never "the kernel now does this". When the owner of the
+kernel is the one asking, promote it in the same task: the edit in the
+kernel, the inbox file deleted, the version bumped, and `design-brief
+upgrade` here.

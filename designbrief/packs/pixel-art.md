@@ -6,15 +6,18 @@ nothing else. The project's own rules win.
 
 ## Rules
 
-- **P-01** (platform-only) One pixel size. All art at 1:1 or a whole multiple;
-  a title drawn at 2× beside 1× rows is a mixel. Scale the whole canvas by
-  whole numbers.
+- **P-01** (platform-only) One pixel size. All art is drawn at one size, 1:1;
+  a sprite or an icon scaled beside 1:1 art is a mixel, at 2× as much as at
+  1.5×. Text follows P-04. Scale the whole canvas by whole numbers.
 - **P-02** (platform-only) A preview of the game shrinks by a whole factor of
   its tile, so every tile stays whole.
 - **P-03** (platform-only) Panel art is drawn at 1:1 or 9-sliced with tiling
   edges, never one image stretched to the panel.
 - **P-04** (M-12) Text is a pixel font on its own grid, at its native size or
-  a whole multiple, with an outline only on a busy ground.
+  a whole multiple, with an outline only on a busy ground. A title at a
+  multiple is the one place a second pixel size is allowed; the project's
+  rules name the sizes, and a larger font drawn at 1:1 is the stricter
+  choice.
 - **P-05** (M-17) Align by ink, not by pen: glyphs carry side bearings, so
   measure the inked pixels. Columns share one inked left edge; nothing sits 1
   to 3 px off.
@@ -22,8 +25,10 @@ nothing else. The project's own rules win.
   1 px, with room kept for marks that come and go. A value that changes gets a
   slot as wide as its widest value.
 - **P-07** (M-03) The current item leads; decoration sits at about 70%
-  strength, and disabled or locked text at about 50% of the text ink. Check
-  the squint every round.
+  strength, and disabled or locked text at about 50% of the text ink.
+  Strength is how much of the mark's own colour is left when it is mixed
+  with its ground: 70% is seven parts ink to three of ground. Check the
+  squint every round.
 - **P-08** (M-13) A ground repeats a tone already used as a ground on the
   screen; a tone that appears only in a detail never becomes one.
 - **P-09** (M-19) Frames are made of the game's own materials, not a generic
@@ -49,7 +54,8 @@ nothing else. The project's own rules win.
 
 ## Before showing a round
 
-- [ ] One pixel size everywhere, titles included; no fractional scaling (P-01)
+- [ ] One pixel size for all art; text only at the sizes the rules name; no
+      fractional scaling (P-01, P-04)
 - [ ] The audit passes: centring, ornaments, fixed columns (P-21)
 - [ ] The squint: the current item leads; decoration recedes (P-07)
 - [ ] Decoration only on an approved base, at least half of each in view (P-12)

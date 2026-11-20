@@ -313,6 +313,20 @@ class SpecCheckTest(ProjectCase):
         again = self.write_spec("# Arrow\n- **States:** first visit, empty, failed.\n", "requiem")
         self.assertEqual(check.check_project(again), [])
 
+    def test_a_record_line_left_empty_fails_and_one_not_done_is_listed(self):
+        self.write_spec(
+            "# Arrow\n## States\nEmpty.\n## Record\n\n- Difference list:\n"
+            "- Before/after pair: not done: the Stand was never rendered\n"
+            "- Compass: does not apply: a copy fix\n"
+        )
+        problems = "\n".join(check.check_project(self.project))
+        self.assertIn("Record has nothing for `Difference list`", problems)
+        self.assertNotIn("Before/after", problems)
+        self.assertNotIn("Compass", problems)
+        notes = check.open_records(self.project)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("Before/after pair", notes[0])
+
     def test_the_projects_opt_in_sections_are_enforced(self):
         config = self.root / ".design-brief/config.json"
         settings = json.loads(config.read_text())
@@ -427,6 +441,100 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("0 finding(s), 4 not checked", out)
 
+    def typed(self, text):
+        path = self.base / "stand.css"
+        path.write_text(text)
+        return scan.css_technique(path)
+
+    def test_hover_wants_a_mouse(self):
+        findings, _ = self.typed(
+            ".arrow:hover { color: red; }\n"
+            "@media (hover: hover) {\n  .bow:hover { color: red; }\n}\n"
+            "@media (hover: hover) and (pointer: fine) {\n  .mask:hover { color: red; }\n}\n"
+        )
+        self.assertEqual(findings, [
+            "line 1: .arrow:hover is outside `@media (hover: hover) and (pointer: fine)` (W-15)",
+            "line 3: .bow:hover is outside `@media (hover: hover) and (pointer: fine)` (W-15)",
+        ])
+
+    def test_motion_is_opted_into_and_a_fade_is_not_motion(self):
+        findings, unchecked = self.typed(
+            "@keyframes rush { from { transform: translateX(-8px); } to { transform: none; } }\n"
+            "@keyframes fade { from { opacity: 0; } to { opacity: 1; } }\n"
+            ".stand { animation: rush 0.2s ease-out; }\n"
+            ".ghost { animation: fade 0.2s ease-out; transition: opacity 0.2s, color 0.2s; }\n"
+            ".fist { transition: transform 0.1s ease-out; }\n"
+            ".far { animation: requiem 1s; }\n"
+            "@media (prefers-reduced-motion: no-preference) {\n"
+            "  .star { animation: rush 0.2s ease-out; transition: transform 0.1s ease-out; }\n}\n"
+            "@media (prefers-reduced-motion: reduce) {\n  .stand { animation: none; }\n}\n"
+        )
+        self.assertEqual(findings, [
+            "line 3: .stand animates transform outside `prefers-reduced-motion: no-preference` (W-06)",
+            "line 5: .fist moves transform in a transition outside `prefers-reduced-motion: no-preference` (W-06)",
+        ])
+        self.assertEqual(unchecked, [
+            "line 6: .far runs `animation: requiem 1s`, whose keyframes are not in this file"])
+
+    def test_the_outline_all_ease_in_and_px(self):
+        findings, _ = self.typed(
+            ".a:focus-visible { outline: none; }\n"
+            ".b:focus-visible { outline: 2px solid transparent; }\n"
+            ".c:focus:not(:focus-visible) { outline: none; }\n"
+            ".d { transition: all 0.2s; }\n"
+            ".e { transition: 0.2s ease-out; }\n"
+            ".f { transition: opacity 0.2s ease-in; }\n"
+            ".g { transition: opacity 0.2s ease-in-out, color var(--quick) var(--ease-out); }\n"
+            ".h { font-size: 14px; }\n"
+            ".i { font-size: 0.875rem; }\n"
+            ".j { font-size: clamp(1rem, 0.8rem + 1vw, 1.5rem); }\n"
+        )
+        self.assertEqual([finding.split(" (W-")[1] for finding in findings],
+                         ["05)", "16)", "16)", "16)", "07)"])
+        self.assertIn("line 1: .a:focus-visible has `outline: none`", findings[0])
+        self.assertIn("line 5: .e has a transition that names no property", findings[2])
+        self.assertIn("line 6: .f eases in", findings[3])
+        self.assertIn("line 8: .h sizes text in px (`14px`)", findings[4])
+
+    def test_a_tap_highlight_taken_off_wants_a_press_state(self):
+        findings, unchecked = self.typed(
+            ".ora, .muda { -webkit-tap-highlight-color: transparent; }\n"
+            ".ora:active { opacity: 0.8; }\n"
+            "body { -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }\n"
+        )
+        self.assertEqual(findings, ["line 1: .muda takes the tap highlight off and has no `:active` state (W-15)"])
+        self.assertEqual(len(unchecked), 1)
+        self.assertIn("line 3: body takes the tap highlight off for the whole page", unchecked[0])
+
+    def test_a_nested_rule_is_read_with_what_it_sits_in(self):
+        findings, _ = self.typed(
+            ".door {\n  -webkit-tap-highlight-color: transparent;\n"
+            "  &:active { opacity: 0.8; }\n  &:hover { color: red; }\n}\n"
+        )
+        self.assertEqual(findings, [
+            "line 4: .door:hover is outside `@media (hover: hover) and (pointer: fine)` (W-15)"])
+
+    def test_a_waiver_needs_its_reason(self):
+        self.assertEqual(self.typed(
+            "/* design-brief: allow W-07 — a glyph drawn to fill its box */\n.glyph { font-size: 96px; }\n")[0], [])
+        self.assertEqual(self.typed(
+            ".glyph {\n  /* design-brief: allow W-07: drawn to fill its box */\n  font-size: 96px;\n}\n")[0], [])
+        self.assertEqual(len(self.typed("/* design-brief: allow W-07 */\n.glyph { font-size: 96px; }\n")[0]), 1)
+        self.assertEqual(len(self.typed(
+            "/* design-brief: allow W-05 — drawn to fill its box */\n.glyph { font-size: 96px; }\n")[0]), 1)
+        self.assertEqual(len(self.typed(
+            "/* design-brief: allow W-07 — drawn to fill its box */\n.glyph { font-size: 96px; }\n"
+            ".next { font-size: 14px; }\n")[0]), 1)
+
+    def test_scan_css_says_both_the_pairs_and_the_typing(self):
+        path = self.base / "stand.css"
+        path.write_text(".card { color: #999; background: #fff; }\n.card:hover { color: #000; }\n")
+        code, out = run(["scan", "css", str(path)])
+        self.assertEqual(code, 1)
+        self.assertIn("2.85:1", out)
+        self.assertIn("(W-15)", out)
+        self.assertIn("2 finding(s)", out)
+
     def test_alpha_is_laid_over_the_ground_given(self):
         self.assertTrue(scan.ratio_report("rgba(255, 255, 255, 0.5)", "#808080").startswith("2.16:1"))
         self.assertTrue(scan.ratio_report("rgba(255, 0, 0, 0.5)", "#fff").startswith("2.44:1"))
@@ -462,6 +570,137 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(run(["scan", "css", str(self.base / "gone.css")])[0], 2)
         self.assertEqual(run(["scan", "page", str(self.base / "gone.html")])[0], 2)
         self.assertEqual(run(["scan", "page", str(clean), "--widths", "wide"])[0], 2)
+
+
+THEME = """[gd_resource type="Theme" format=3]
+
+[resource]
+default_font_size = 16
+Button/colors/font_color = Color(0.1, 0.1, 0.1, 1)
+Button/colors/font_hover_color = Color(0.6, 0.6, 0.6, 1)
+Button/colors/font_disabled_color = Color(0.8, 0.8, 0.8, 1)
+Button/colors/font_outline_color = Color(1, 1, 1, 1)
+Button/constants/h_separation = -2
+Label/font_sizes/font_size = 16
+"""
+
+SCENE = """[gd_scene format=3]
+
+[sub_resource type="LabelSettings" id="1"]
+font_size = 32
+font_color = Color(0, 0, 0, 0.5)
+
+[node name="StarPlatinum" type="VBoxContainer"]
+theme_override_constants/separation = -4
+scale = Vector2(1.5, 2)
+
+[node name="Jotaro" type="Label" parent="."]
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 8
+scale = Vector2(2, -1)
+
+[node name="Ora" type="Button" parent="."]
+theme_override_font_sizes/font_size = 12
+theme_override_constants/margin_left = 4
+"""
+
+
+class GodotScanTest(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        (self.base / "ui").mkdir()
+        (self.base / "ui" / "joestar.tres").write_text(THEME)
+        (self.base / "ui" / "stand.tscn").write_text(SCENE)
+        (self.base / "project.godot").write_text('[display]\nwindow/stretch/mode="canvas_items"\n')
+        for skipped in (".godot", "addons"):
+            (self.base / skipped).mkdir()
+            (self.base / skipped / "dio.tscn").write_text(SCENE)
+
+    def report(self, **options):
+        return scan.godot_report(self.base, **options)
+
+    def test_contrast_is_judged_on_each_ground_given(self):
+        findings, unchecked = self.report(grounds=["#fff", "#000"])
+        text = "\n".join(findings)
+        self.assertIn("ui/joestar.tres:6: Button/colors/font_hover_color Color(0.6, 0.6, 0.6, 1) is 2.85:1 on #fff", text)
+        self.assertIn("ui/joestar.tres:5: Button/colors/font_color Color(0.1, 0.1, 0.1, 1) is 1.20:1 on #000", text)
+        self.assertIn("ui/stand.tscn:12: theme_override_colors/font_color", text)
+        self.assertIn("ui/stand.tscn:5: font_color Color(0, 0, 0, 0.5) is 3.98:1 on #fff, needs 4.5 (M-12)", text)
+        self.assertNotIn("font_disabled_color", text)
+        self.assertNotIn("font_outline_color", text)
+        self.assertNotIn("dio.tscn", text)
+        self.assertIn("1 font_disabled_color(s) skipped", "\n".join(unchecked))
+        self.assertFalse([note for note in unchecked if "--ground" in note])
+
+    def test_contrast_without_a_ground_is_not_checked(self):
+        findings, unchecked = self.report()
+        self.assertFalse([finding for finding in findings if ":1 on" in finding])
+        self.assertIn("contrast of 4 text color(s) — pass --ground with the color text sits on", unchecked)
+        with self.assertRaises(DesignBriefError):
+            self.report(grounds=["mauve"])
+        with self.assertRaises(DesignBriefError):
+            self.report(grounds=["rgba(0, 0, 0, 0.5)"])
+
+    def test_font_sizes(self):
+        findings, unchecked = self.report()
+        self.assertFalse([finding for finding in findings if "font size" in finding])
+        self.assertIn("font sizes 8, 12, 16, 32 — pass --font-sizes with the sizes the project allows", unchecked)
+        findings, unchecked = self.report(font_sizes=[8, 16, 32])
+        self.assertIn("ui/stand.tscn:17: theme_override_font_sizes/font_size is 12, not one of 8, 16, 32 (M-12)", findings)
+        self.assertEqual(len([finding for finding in findings if "not one of" in finding]), 1)
+        self.assertFalse([note for note in unchecked if "--font-sizes" in note])
+        scene = self.base / "ui" / "stand.tscn"
+        scene.write_text(SCENE + '\n[node name="Dora" type="Label" parent="."]\ntheme_override_font_sizes/font_size = 24\n')
+        self.assertIn("ui/stand.tscn:21: 4 font sizes in one scene (8, 12, 24, 32); at most three on a screen (M-12)",
+                      self.report()[0])
+
+    def test_overrides_are_counted_and_held_to_a_ceiling(self):
+        findings, unchecked = self.report()
+        self.assertIn("5 `theme_override_*` line(s) in 1 file(s), most in ui/stand.tscn (5) — pass --max-overrides "
+                      "to hold the count (G-10)", unchecked)
+        self.assertFalse([finding for finding in findings if "G-10" in finding])
+        self.assertFalse([line for line in sum(self.report(max_overrides=5), []) if "G-10" in line])
+        self.assertIn("5 `theme_override_*` line(s), over the 4 allowed; most in ui/stand.tscn (5) (G-10)",
+                      self.report(max_overrides=4)[0])
+
+    def test_negative_spacing_is_a_finding(self):
+        layout = [finding for finding in self.report()[0] if "G-09" in finding]
+        self.assertEqual(len(layout), 2)
+        self.assertTrue(layout[0].startswith("ui/joestar.tres:9: Button/constants/h_separation is -2"))
+        self.assertTrue(layout[1].startswith("ui/stand.tscn:8: theme_override_constants/separation is -4"))
+
+    def test_pixel_holds_scaling_to_whole_numbers(self):
+        self.assertFalse([line for line in sum(self.report(), []) if "P-0" in line or ".import" in line])
+        findings, unchecked = self.report(pixel=True, font_sizes=[8, 16, 32])
+        pixel = [finding for finding in findings if "P-01" in finding]
+        self.assertEqual(pixel, [
+            'project.godot: no `window/stretch/scale_mode="integer"`; the canvas scales by a fraction (P-01)',
+            "ui/stand.tscn:9: scale is Vector2(1.5, 2); scale by whole numbers (P-01)",
+        ])
+        self.assertTrue([finding for finding in findings if finding.endswith("(P-04)")])
+        self.assertIn("texture and font `.import` settings (filtering, mipmaps) are not read", unchecked)
+        (self.base / "project.godot").write_text('[display]\nwindow/stretch/scale_mode="integer"\n')
+        self.assertFalse([finding for finding in self.report(pixel=True)[0] if "project.godot" in finding])
+        (self.base / "project.godot").unlink()
+        self.assertIn("no project.godot here, so the stretch mode was not read (P-01)", self.report(pixel=True)[1])
+
+    def test_cli(self):
+        code, out = run(["scan", "godot", str(self.base), "--ground", "#fff", "#000", "--font-sizes", "8,16,32",
+                         "--pixel", "--max-overrides", "2"])
+        self.assertEqual(code, 1)
+        self.assertIn("- ui/stand.tscn:8: theme_override_constants/separation is -4", out)
+        self.assertIn("? 1 font_disabled_color(s) skipped", out)
+        self.assertIn("not checked in %s" % self.base, out)
+        clean = self.base / "speedwagon"
+        clean.mkdir()
+        (clean / "foundation.tres").write_text("[resource]\nLabel/colors/font_color = Color(0, 0, 0, 1)\n")
+        code, out = run(["scan", "godot", str(clean), "--ground", "white"])
+        self.assertEqual((code, out), (0, "0 finding(s) in %s\n" % clean))
+        self.assertEqual(run(["scan", "godot", str(clean), "--font-sizes", "big"])[0], 2)
+        self.assertEqual(run(["scan", "godot", str(self.base / "gone")])[0], 2)
+        (clean / "foundation.tres").unlink()
+        self.assertEqual(run(["scan", "godot", str(clean)])[0], 2)
 
 
 PAGE = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">

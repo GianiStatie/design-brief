@@ -50,6 +50,22 @@ reference card. A rule with a check says which.
 
 ## A screen spec
 
+**What gets one.** Anything the user reads or acts on that has a layout of
+its own: a full screen, a sheet or a dialog over one, a layer that stays up
+while something else runs (a status display, on-screen controls), a
+first-time guide. A confirm that only asks yes or no may live in the spec of
+the screen that opens it. Each is a row on the screen map, with its spec or
+with the spec it lives in.
+
+**A heading that does not apply** keeps its place and says "Does not apply:"
+and why. A screen that moves through phases (enter a name, then see the
+result) lists the phases as its states. A layer over a running product lists
+the product's states it shows through.
+
+**A screen built before its spec** gets one written from the screen as it
+is, not as it should be: use it, write what is there, and put the difference
+list in its Record. The differences are then sized like any change.
+
 - Purpose, in one sentence; how you get here and how you leave.
 - One primary action; the secondary ones.
 - Hierarchy: first, second, third (what should win the squint).
@@ -63,6 +79,11 @@ reference card. A rule with a check says which.
   the question for the owner. Until one is answered, the screen does not say it.
 - Acceptance: the squint, the 5-second questions, the first-click tasks.
 - Rounds: a table of round, date, the remark, what changed, kept or dropped.
+- Record: what was done for the last medium or large change, one line each:
+  the difference list, what using it showed before and after, the
+  before/after pair, the compass table, the findings, the subtraction pass,
+  and that the owner has used it. A line is a path or a link, "does not
+  apply:" with the reason, or "not done:" with the reason.
 
 ## A feedback-log row
 

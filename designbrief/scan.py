@@ -12,6 +12,7 @@ ratio and its verdicts and exits 0 whenever both colors could be read.
 from __future__ import annotations
 
 import colorsys
+import os
 import re
 import sys
 from pathlib import Path
@@ -54,6 +55,26 @@ BACKGROUND_WORDS = NOT_A_COLOR | {
     "center", "top", "bottom", "left", "right", "cover", "contain", "auto",
     "border-box", "padding-box", "content-box", "important",
 }
+# How a stylesheet is typed: what the web pack asks that the file's own words show.
+ALLOW = re.compile(r"design-brief:\s*allow\s+(W-\d+)\b\W*\w")
+KEYFRAMES = re.compile(r"^@(?:-webkit-)?keyframes\s+([\w-]+)", re.I)
+IDENT = re.compile(r"(?<![\w-])[a-z][a-z-]*(?![\w(-])", re.I)
+HOVER_QUERY = re.compile(r"\(\s*hover\s*:\s*hover\s*\)", re.I)
+FINE_QUERY = re.compile(r"\(\s*pointer\s*:\s*fine\s*\)", re.I)
+MOTION_OK = re.compile(r"prefers-reduced-motion\s*:\s*no-preference", re.I)
+MOTION_OFF = re.compile(r"prefers-reduced-motion\s*:\s*reduce", re.I)
+PX_SIZE = re.compile(r"(?<![\w.-])(\d*\.?\d+)px\b", re.I)
+A_TIME = re.compile(r"(?<![\w.-])\d*\.?\d+m?s\b", re.I)
+# What moving is made of. A fade of opacity or color is not motion.
+MOVES = {
+    "transform", "translate", "scale", "rotate", "top", "right", "bottom", "left", "inset",
+    "width", "height", "margin", "margin-top", "margin-right", "margin-bottom", "margin-left",
+    "background-position", "stroke-dashoffset", "offset-distance",
+}
+EASINGS = {"ease", "linear", "ease-in", "ease-out", "ease-in-out", "step-start", "step-end"}
+KEYWORDS = {"none", "initial", "inherit", "unset", "revert", "revert-layer", "normal", "allow-discrete"}
+PAGE_WIDE = {"*", "html", "body", ":root"}
+
 HOST = re.compile(r"^(localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w.-]+(?=:\d))(:\d+)?(/.*)?$")
 
 
@@ -218,6 +239,307 @@ def css_report(path: Path) -> tuple[list[str], list[str]]:
 
 def css_findings(path: Path) -> list[str]:
     return css_report(path)[0]
+
+
+def css_rules(text: str) -> tuple[list[dict], list[tuple[int, int, str]]]:
+    """Every rule of a stylesheet with what is around it, and the file's waivers.
+
+    A rule has its `prelude` (a selector, or an at-rule's own words), its
+    `parent`, the `line` it opens on and the one it `end`s on, and its own
+    declarations as (property, value, line). A waiver is a comment,
+    `design-brief: allow W-NN` and then the reason, as (first line, last
+    line, id); without a reason it is not one.
+    """
+    line_at = lambda pos: text.count("\n", 0, pos) + 1
+    waivers = [(line_at(comment.start()), line_at(comment.end()), allow.group(1))
+               for comment in COMMENT.finditer(text) for allow in [ALLOW.search(comment.group(0)[2:-2])] if allow]
+    text = COMMENT.sub(lambda comment: re.sub(r"[^\n]", " ", comment.group(0)), text)
+    rules, stack, start, parens, quote = [], [], 0, 0, ""
+    for pos, char in enumerate(text):
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "(":
+            parens += 1
+        elif char == ")":
+            parens = max(0, parens - 1)
+        elif parens == 0 and char in "{;}":
+            piece = text[start:pos]
+            at = line_at(start + len(piece) - len(piece.lstrip()))
+            if char == "{":
+                stack.append({"prelude": " ".join(piece.split()), "line": at, "end": at, "decls": [],
+                              "parent": stack[-1] if stack else None})
+            else:
+                decl = DECL.match(piece.strip())
+                if stack and decl:
+                    value = re.sub(r"!\s*important", "", decl.group(2))
+                    stack[-1]["decls"].append((decl.group(1).lower(), " ".join(value.split()), at))
+                if char == "}" and stack:
+                    rule = stack.pop()
+                    rule["end"] = line_at(pos)
+                    rules.append(rule)
+            start = pos + 1
+    return sorted(rules, key=lambda rule: rule["line"]), waivers
+
+
+def _around(rule: dict) -> list[dict]:
+    out = []
+    while rule["parent"]:
+        rule = rule["parent"]
+        out.append(rule)
+    return out
+
+
+def _selector(rule: dict) -> str:
+    """A rule's selector with the selectors it is nested in, outermost first."""
+    chain = [r["prelude"] for r in [rule] + _around(rule) if not r["prelude"].startswith("@")]
+    out = ""
+    for part in reversed(chain):
+        out = part.replace("&", out) if "&" in part else (out + " " + part).strip()
+    return out
+
+
+def _split(text: str) -> list[str]:
+    """A list split at its commas, leaving alone the ones inside brackets."""
+    parts, depth, start = [], 0, 0
+    for pos, char in enumerate(text):
+        depth += (char == "(") - (char == ")")
+        if char == "," and depth <= 0:
+            parts.append(text[start:pos].strip())
+            start = pos + 1
+    return [part for part in parts + [text[start:].strip()] if part]
+
+
+def css_technique(path: Path) -> tuple[list[str], list[str]]:
+    """How a stylesheet is typed, against the web pack: findings, and what could not be judged.
+
+    Hover and its query (W-15), motion and its query (W-06), the outline
+    (W-05), `transition: all` and `ease-in` (W-16), text in px (W-07), a tap
+    highlight taken off with no press state (W-15). Read from the words of
+    the file: nothing here knows which rule wins on an element.
+    """
+    rules, waivers = css_rules(Path(path).read_text(encoding="utf-8", errors="replace"))
+    frames: dict[str, set] = {}
+    styled = []
+    for rule in rules:
+        named = [KEYFRAMES.match(r["prelude"]) for r in _around(rule)]
+        if any(named):
+            frames.setdefault(next(m for m in named if m).group(1).lower(), set()).update(p for p, _, _ in rule["decls"])
+        elif not rule["prelude"].startswith("@"):
+            styled.append(rule)
+    pressed = [part.lower().replace(":active", "") for rule in styled
+               for part in _split(_selector(rule)) if ":active" in part.lower()]
+    found: list[tuple[int, str]] = []
+    unchecked: list[str] = []
+
+    for rule in styled:
+        selector = _selector(rule)
+        around = " ".join(r["prelude"] for r in _around(rule) if r["prelude"].startswith("@"))
+        still = bool(MOTION_OK.search(around) or MOTION_OFF.search(around))
+
+        def find(rule_id: str, line: int, text: str, rule=rule, selector=selector):
+            if not any(wid == rule_id and last >= rule["line"] - 1 and first <= rule["end"]
+                       for first, last, wid in waivers):
+                found.append((line, "line %d: %s %s (%s)" % (line, selector, text, rule_id)))
+
+        if ":hover" in rule["prelude"].lower() and not (HOVER_QUERY.search(around) and FINE_QUERY.search(around)):
+            find("W-15", rule["line"], "is outside `@media (hover: hover) and (pointer: fine)`")
+        for prop, value, line in rule["decls"]:
+            low = value.lower()
+            words = [word.lower() for word in IDENT.findall(low)]
+            if prop in ("animation", "animation-name") and not still and low not in KEYWORDS:
+                known = [name for name in frames if name in words]
+                moving = sorted(set().union(*(frames[name] for name in known)) & MOVES) if known else []
+                if moving:
+                    find("W-06", line, "animates %s outside `prefers-reduced-motion: no-preference`" % ", ".join(moving))
+                elif not known:
+                    unchecked.append("line %d: %s runs `%s: %s`, whose keyframes are not in this file"
+                                     % (line, selector, prop, value))
+            if prop in ("transition", "transition-property"):
+                moving = sorted(set(words) & MOVES)
+                if moving and not still:
+                    find("W-06", line, "moves %s in a transition outside `prefers-reduced-motion: no-preference`"
+                         % ", ".join(moving))
+                if "all" in words:
+                    find("W-16", line, "has `transition: all`; name the properties")
+                elif prop == "transition" and any(
+                        A_TIME.search(part) and "var(" not in part
+                        and not set(IDENT.findall(part)) - EASINGS - KEYWORDS for part in _split(low)):
+                    find("W-16", line, "has a transition that names no property, which is `all`")
+            if prop in ("transition", "animation", "transition-timing-function", "animation-timing-function") \
+                    and "ease-in" in words:
+                find("W-16", line, "eases in, which starts slow and reads as lag")
+            if ":not(:focus-visible)" not in selector.lower() and (
+                    (prop == "outline" and low.split()[:1] in (["none"], ["0"], ["0px"]))
+                    or (prop == "outline-style" and low == "none") or (prop == "outline-width" and low in ("0", "0px"))):
+                find("W-05", line, "has `%s: %s`; a focus shown another way keeps `outline: 2px solid transparent`"
+                     % (prop, value))
+            if prop == "font-size":
+                sizes = [size for size in PX_SIZE.findall(low) if float(size) > 0]
+                if sizes:
+                    find("W-07", line, "sizes text in px (`%s`); rem follows the size the reader set" % value)
+            if prop == "-webkit-tap-highlight-color" and (parse_color(low) or (1,) * 4)[3] == 0:
+                for part in _split(selector):
+                    if part.lower() in PAGE_WIDE:
+                        unchecked.append("line %d: %s takes the tap highlight off for the whole page; every control "
+                                         "that is pressed needs an `:active` state, which this cannot list"
+                                         % (line, part))
+                    elif not any(part.lower() in other for other in pressed):
+                        find("W-15", line, "takes the tap highlight off and has no `:active` state", selector=part)
+    return [text for _, text in sorted(found, key=lambda pair: pair[0])], unchecked
+
+
+def stylesheet_report(path: Path) -> tuple[list[str], list[str]]:
+    """Everything `scan css` says of one file: its color pairs, then how it is typed."""
+    pairs, technique = css_report(path), css_technique(path)
+    return pairs[0] + technique[0], pairs[1] + technique[1]
+
+
+# --- a Godot project, read as text -------------------------------------------
+
+# The limits of reading scenes and themes as text: no theme inheritance, no
+# type variations resolved, no node's real ground. A value is judged from its
+# own line; the ground a text sits on is the one the caller names.
+GD_SKIP = {".godot", "addons"}
+GD_LINE = re.compile(r"^([\w/.]+)\s*=\s*(.+?)\s*$")
+GD_COLOR = re.compile(r"^Color\(\s*([^()]+?)\s*\)$")
+GD_VECTOR = re.compile(r"^Vector2\(\s*([^(),]+),\s*([^(),]+)\)$")
+GD_TEXT_COLOR = re.compile(r"(?:^|colors/)font_(?:\w+_)?color$")
+GD_NOT_TEXT = ("font_outline_color", "font_shadow_color")
+GD_FONT_SIZE = re.compile(r"(?:^|/)(?:font_sizes/\w+|\w*font_size)$")
+GD_SPACING = re.compile(r"(?:^|/)(?:theme_override_)?constants/(?:\w*separation|margin_\w+)$")
+GD_WHOLE = re.compile(r"^-?\d+$")
+GD_INTEGER_SCALE = re.compile(r'^window/stretch/scale_mode\s*=\s*"integer"', re.M)
+
+
+def godot_files(base: Path) -> list[Path]:
+    """Every scene, resource and project file under a folder, the engine's cache and add-ons left out."""
+    found = []
+    for folder, folders, names in os.walk(base):
+        folders[:] = sorted(name for name in folders if name not in GD_SKIP)
+        found += [Path(folder) / name for name in sorted(names)
+                  if name.endswith((".tscn", ".tres")) or name == "project.godot"]
+    return found
+
+
+def godot_color(value: str):
+    """(r, g, b, a) from `Color(r, g, b, a)` written as floats; else None."""
+    match = GD_COLOR.match(value)
+    try:
+        parts = [_unit(float(part)) for part in match.group(1).split(",")] if match else []
+    except ValueError:
+        return None
+    return tuple(parts + [1.0])[:4] if len(parts) in (3, 4) else None
+
+
+def parse_sizes(text) -> list[int]:
+    try:
+        sizes = [int(part) for part in re.split(r"[,\s]+", str(text).strip()) if part]
+    except ValueError:
+        sizes = []
+    if not sizes or min(sizes) <= 0:
+        raise DesignBriefError("font sizes are whole numbers, comma-separated: %s" % text)
+    return sizes
+
+
+def godot_report(base: Path, grounds=(), font_sizes=None, pixel: bool = False,
+                 max_overrides=None) -> tuple[list[str], list[str]]:
+    """What a Godot project's scenes and themes state, against the godot and pixel-art packs.
+
+    Text contrast on each ground given (M-12), font sizes (M-12, P-04),
+    `theme_override_*` lines (G-10), negative spacing (G-09) and, when the
+    project is pixel art, whole-number scaling (P-01).
+    """
+    backs = []
+    for ground in grounds:
+        back = parse_color(ground)
+        if back is None:
+            raise DesignBriefError("%s is not a color this reads: use a hex, rgb(), hsl() or a basic name" % ground)
+        if back[3] < 1.0:
+            raise DesignBriefError("the ground %s is not opaque: give the color that ends up painted" % ground)
+        backs.append((ground, back[:3]))
+    findings, unchecked = [], []
+    colors = disabled = 0
+    all_sizes: set[int] = set()
+    overrides: dict[str, int] = {}
+    projects = []
+    size_rule = "P-04" if pixel else "M-12"
+    for path in godot_files(base):
+        rel = path.relative_to(base).as_posix()
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if path.name == "project.godot":
+            projects.append(rel)
+            if pixel and not GD_INTEGER_SCALE.search(text):
+                findings.append('%s: no `window/stretch/scale_mode="integer"`; the canvas scales by a fraction (P-01)' % rel)
+            continue
+        sizes: dict[int, int] = {}
+        in_node = False
+        for number, line in enumerate(text.splitlines(), 1):
+            if line.startswith("["):
+                in_node = line.startswith("[node ")
+                continue
+            match = GD_LINE.match(line)
+            if not match:
+                continue
+            key, value = match.groups()
+            where, name = "%s:%d: %s" % (rel, number, key), key.rsplit("/", 1)[-1]
+            if key.startswith("theme_override_"):
+                overrides[rel] = overrides.get(rel, 0) + 1
+            if GD_TEXT_COLOR.search(key) and name not in GD_NOT_TEXT:
+                front = godot_color(value)
+                if name == "font_disabled_color":
+                    disabled += 1
+                elif front is None:
+                    unchecked.append("%s — %s is not a color this reads" % (where, value))
+                else:
+                    colors += 1
+                    for ground, back in backs:
+                        ratio = contrast(over(front, back), back)
+                        if ratio < TEXT_RATIO:
+                            findings.append("%s %s is %.2f:1 on %s, needs %.1f (M-12)"
+                                            % (where, value, ratio, ground, TEXT_RATIO))
+            elif GD_FONT_SIZE.search(key) and GD_WHOLE.match(value):
+                size = int(value)
+                sizes.setdefault(size, number)
+                if font_sizes is not None and size not in font_sizes:
+                    findings.append("%s is %d, not one of %s (%s)"
+                                    % (where, size, ", ".join(map(str, font_sizes)), size_rule))
+            elif GD_SPACING.search(key) and GD_WHOLE.match(value) and int(value) < 0:
+                findings.append("%s is %s; lay out with containers, not negative spacing (G-09)" % (where, value))
+            elif pixel and in_node and key == "scale":
+                vector = GD_VECTOR.match(value)
+                try:
+                    whole = not vector or all(float(part) == int(float(part)) for part in vector.groups())
+                except ValueError:
+                    whole = True
+                if not whole:
+                    findings.append("%s is %s; scale by whole numbers (P-01)" % (where, value))
+        all_sizes.update(sizes)
+        if path.suffix == ".tscn" and len(sizes) > 3:
+            findings.append("%s:%d: %d font sizes in one scene (%s); at most three on a screen (M-12)"
+                            % (rel, sorted(sizes.values())[3], len(sizes), ", ".join(map(str, sorted(sizes)))))
+
+    total = sum(overrides.values())
+    top = ", ".join("%s (%d)" % pair for pair in sorted(overrides.items(), key=lambda pair: (-pair[1], pair[0]))[:5])
+    if max_overrides is not None and total > max_overrides:
+        findings.append("%d `theme_override_*` line(s), over the %d allowed; most in %s (G-10)"
+                        % (total, max_overrides, top))
+    elif max_overrides is None and total:
+        unchecked.append("%d `theme_override_*` line(s) in %d file(s), most in %s — pass --max-overrides "
+                         "to hold the count (G-10)" % (total, len(overrides), top))
+    if not backs:
+        unchecked.append("contrast of %d text color(s) — pass --ground with the color text sits on" % colors)
+    if disabled:
+        unchecked.append("%d font_disabled_color(s) skipped: a disabled control is outside the contrast rule" % disabled)
+    if font_sizes is None and all_sizes:
+        unchecked.append("font sizes %s — pass --font-sizes with the sizes the project allows"
+                         % ", ".join(map(str, sorted(all_sizes))))
+    if pixel:
+        if not projects:
+            unchecked.append("no project.godot here, so the stretch mode was not read (P-01)")
+        unchecked.append("texture and font `.import` settings (filtering, mipmaps) are not read")
+    return findings, unchecked
 
 
 def lines(findings: list[str], unchecked: list[str], where: str) -> str:
@@ -421,10 +743,22 @@ def run_css(paths) -> int:
         raise DesignBriefError("no such stylesheet: %s" % ", ".join(missing))
     failed = False
     for path in paths:
-        findings, unchecked = css_report(Path(path))
+        findings, unchecked = stylesheet_report(Path(path))
         failed = failed or bool(findings)
         print(lines(findings, unchecked, str(path)))
     return 1 if failed else 0
+
+
+def run_godot(base=".", grounds=(), font_sizes="", pixel: bool = False, max_overrides=None) -> int:
+    base = Path(base)
+    if not base.is_dir():
+        raise DesignBriefError("no such folder: %s" % base)
+    if not godot_files(base):
+        raise DesignBriefError("no .tscn, .tres or project.godot under %s" % base)
+    findings, unchecked = godot_report(base, grounds or (), parse_sizes(font_sizes) if font_sizes else None,
+                                       pixel, max_overrides)
+    print(lines(findings, unchecked, str(base)))
+    return 1 if findings else 0
 
 
 def run_page(target: str, widths: str = "", channel: str = "chrome") -> int:

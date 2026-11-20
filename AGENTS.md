@@ -21,7 +21,10 @@ from a project that uses it, too.
   Such runs cost several times a run without the method. Without that test,
   land the change as an assumption the owner can overrule, not as proof.
 - **Promotion.** `inbox/` is where lessons wait. One moves into the method or
-  a pack when a second project has sent it or the owner approves it; the
+  a pack when a second project has sent it or the owner approves it. The
+  approval may be standing: a project whose agent instructions say its
+  lessons are approved has them folded in by the session that sent them,
+  left uncommitted for the owner to read. The
   inbox file is deleted in the same change, and the version is bumped in
   `pyproject.toml` and `designbrief/__init__.py`.
 - A new pack needs a second project that wants it without the pack it would

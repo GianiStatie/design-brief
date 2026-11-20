@@ -17,11 +17,21 @@ rules win.
   shift the layout when it ends.
 - **W-04** (M-09) Tap targets are 44 CSS px or more each way. A surface the
   finger draws or drags on sets `touch-action: none`, so the page stays still.
+  A control that looks smaller grows its target without moving its
+  neighbours: a `::after` with `inset: min(0px, (100% - 44px) / 2)`, the
+  control `position: relative`. Not on a control that clips its overflow, nor
+  on an `<input>`, which has no pseudo-elements.
 - **W-05** (M-10) Focus shows with `:focus-visible`, so it appears for keys
-  and not for taps. `outline: none` without a replacement is a bug. Enter does
-  the primary thing.
+  and not for taps. `outline: none` without a replacement is a bug. A control
+  that shows focus another way (a border's colour, a `box-shadow`) keeps
+  `outline: 2px solid transparent`, so a forced-colours mode can still draw
+  the ring. Enter does the primary thing.
 - **W-06** (M-11) Honour `prefers-reduced-motion`: the moment still reads, it
-  just does not move.
+  just does not move. Write motion as opt-in: the state change comes first
+  and works still, and whatever moves or scales goes inside
+  `@media (prefers-reduced-motion: no-preference)`. A `reduce` block that
+  strips motion from a list of selectors misses every animation added after
+  it. A fade of opacity or colour is not motion and stays outside.
 - **W-07** (M-12) Text is sized in `rem` and survives 200% zoom. A box typed
   into uses 16px text or more, or iOS zooms the page on focus.
 - **W-08** (M-13) Colours come from the theme's tokens, each named for its
@@ -41,6 +51,22 @@ rules win.
 - **W-14** (platform-only) Saved to a phone's home screen, the page has no
   browser bar: no back button and no reload. Every screen needs its own way
   back, and a way to recover from a stale state.
+- **W-15** (M-04) A hover style goes inside
+  `@media (hover: hover) and (pointer: fine)`: `hover: hover` alone lets in
+  touch devices that claim a hover, where a tap leaves it stuck. A press is
+  answered with `:active`, when the finger lands. Where
+  `-webkit-tap-highlight-color` is made transparent, every pressable control
+  needs an `:active` state of its own, or a tap gets no answer at all.
+- **W-16** (M-18) Easing curves and durations are theme tokens, like colours:
+  an ease-out for what enters, leaves or answers a press, an ease-in-out for
+  what moves while it stays on screen. Never `ease-in`, which starts slow and
+  reads as lag; never `transition: all`. A transition between two states of
+  the interface takes 300ms or less. A stylesheet with many unrelated
+  durations is the sign that the tokens are missing.
+- **W-17** (platform-only) Cut what sticks out with `overflow: clip`.
+  `overflow: hidden` makes a scroll container of the element, which breaks
+  `position: sticky` inside it and can bring a stray scrollbar; keep `hidden`
+  and `auto` for what scrolls or is scrolled by a script.
 
 ## Seeing and using a screen
 
@@ -59,8 +85,14 @@ rules win.
   sizes where a browser can be driven. Tap targets are judged at phone
   widths, and a link inside a line of text is left out. A line marked `?` was
   not judged (a colour set in another file, text over a picture): look at
-  those. The stylesheet pass reads what was typed, not what the browser
-  paints, so neither pass replaces the checklist.
+  those. The stylesheet pass also reads how the file is typed: a `:hover`
+  outside its query (W-15), motion outside `no-preference` (W-06),
+  `outline: none` (W-05), `transition: all` and `ease-in` (W-16), text in
+  `px` (W-07), a tap highlight taken off with no `:active` (W-15). Where the
+  project's own rule differs, a comment in or just above the rule,
+  `/* design-brief: allow W-07 — the reason */`, takes the finding off; the
+  reason is required. The stylesheet pass reads what was typed, not what the
+  browser paints, so neither pass replaces the checklist.
 
 ## Before a screen ships
 
@@ -68,9 +100,19 @@ rules win.
 - [ ] One primary at the bottom; targets 44px or more (W-01, W-04)
 - [ ] Typed-in boxes at 16px or more (W-07)
 - [ ] Safe areas clear (W-12)
-- [ ] Tab shows focus; Enter does the primary thing (W-05)
-- [ ] Reduced motion still reads (W-06)
+- [ ] Tab shows focus, and no `outline: none`; Enter does the primary thing (W-05)
+- [ ] Reduced motion still reads, and what moves is inside `no-preference` (W-06)
+- [ ] Every control answers a press; hover only where a mouse is (W-15)
+- [ ] No duration or curve outside the theme's tokens (W-16)
 - [ ] Every picture has a text alternative (W-09)
 - [ ] A failed request says so and keeps what it can (W-03)
 - [ ] `design-brief scan css` passes; `scan page` at 375, 390, 1280 where a browser serves (W-24)
 - [ ] The browser's back does what the screen's does (W-02)
+
+## Sources
+
+- Opt-in motion, the hover query, press feedback, the transparent outline,
+  motion tokens, `overflow: clip` and the hit area larger than the visual:
+  good-css, a list of CSS techniques with their conditions and browser
+  support (https://good-css.com/). Read its entry before writing one of these
+  for the first time.
