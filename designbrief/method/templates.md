@@ -33,7 +33,11 @@ no question says so in one line instead.
 ## The brief (one page)
 
 Who uses it, where, on what, for how long. The interface's jobs, ranked. Three
-feel words and three "it is / it is not" pairs. Three or four ranked pillars
+feel words and three "it is / it is not" pairs. The voice on four scales
+(funny–serious, formal–casual, respectful–irreverent,
+enthusiastic–matter-of-fact) and where it shifts. Which quality leads (first
+session, daily use, coming back) and the distinct groups of people. Three or
+four ranked pillars
 and the tie-break. Three north stars and two anti-references, each with what
 is taken. Constraints (sizes, inputs, palette, type, the kit). Success
 measures. Out of scope.

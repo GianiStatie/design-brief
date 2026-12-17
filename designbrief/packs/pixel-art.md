@@ -10,9 +10,13 @@ nothing else. The project's own rules win.
   a sprite or an icon scaled beside 1:1 art is a mixel, at 2× as much as at
   1.5×. Text follows P-04. Scale the whole canvas by whole numbers.
 - **P-02** (platform-only) A preview of the game shrinks by a whole factor of
-  its tile, so every tile stays whole.
+  its tile, so every tile stays whole. Render it at 1:1 first, then shrink
+  by a factor that divides the tile, each block taking its most common
+  colour rather than one sampled point, so thin outlines survive.
 - **P-03** (platform-only) Panel art is drawn at 1:1 or 9-sliced with tiling
-  edges, never one image stretched to the panel.
+  edges, never one image stretched to the panel. Art with transparent
+  padding, a drop shadow or a slanted edge cannot be sliced: crop or redraw
+  it, never make up for it with negative margins or offsets.
 - **P-04** (M-12) Text is a pixel font on its own grid, at its native size or
   a whole multiple, with an outline only on a busy ground. A title at a
   multiple is the one place a second pixel size is allowed; the project's
@@ -20,7 +24,8 @@ nothing else. The project's own rules win.
   choice.
 - **P-05** (M-17) Align by ink, not by pen: glyphs carry side bearings, so
   measure the inked pixels. Columns share one inked left edge; nothing sits 1
-  to 3 px off.
+  to 3 px off. A line has one baseline, set by the capitals' ink row, not
+  each string's own ink top, or digits and capitals drift by a row.
 - **P-06** (M-05) Centre a frame's content by the content alone, sides within
   1 px, with room kept for marks that come and go. A value that changes gets a
   slot as wide as its widest value.
@@ -40,7 +45,15 @@ nothing else. The project's own rules win.
 - **P-12** (M-17) At least half of each decoration shows, and what it depicts
   still reads; a decoration with only a sliver in view is dropped.
 - **P-13** (M-11) Moves land on whole pixels. Wobble and boil belong to
-  decoration only.
+  decoration only. Nothing scales by a fraction in motion either: a hover or
+  press pop moves or fades, or grows by a whole multiple.
+- **P-14** (platform-only) A pixel font's grid is read from its outlines
+  (units per em and the common coordinate step), not from its name: a font
+  named for one size can be drawn on another.
+- **P-15** (platform-only) A 1:1 frame with no slices is fitted by taking
+  out repeated columns, and repeated rows in multiples of the dither's
+  period so its pattern holds. When the repeats cannot give the cut, it
+  fails rather than squashing.
 
 ## Mockups
 

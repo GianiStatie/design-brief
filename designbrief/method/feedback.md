@@ -13,7 +13,7 @@ lost by the next session.
    | Kind | Sounds like | Lands in |
    |---|---|---|
    | Direction | "it should feel like…" | The brief: pillars, is / is not, references |
-   | Rule | "these always go behind…" | The project's rules |
+   | Rule | "these always go behind…" | While the screen is in rounds, its spec, as a relation without a number; the project's rules, with the value, at its sign-off or freeze (`process.md` step 6) |
    | Checkable | "no outlines on…" | An automated check |
    | Workflow | "always show me a before/after" | The project's design skill, or its agent instructions, as an instruction only (below) |
    | One-off | "this row is cramped" | That screen's spec, or the backlog |

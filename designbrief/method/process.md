@@ -16,7 +16,14 @@ Before the first mockup the project has, in its own docs:
 - **A brief:** who uses it, on what, for how long; the interface's jobs,
   ranked; three feel words and three "it is / it is not" pairs; three or four
   **ranked** pillars, so a clash has a winner; north stars and anti-references,
-  each with what is taken from it; constraints; success measures.
+  each with what is taken from it; constraints; success measures. It ranks
+  which quality leads (the first session, daily use, coming back after a
+  break) and names any distinct groups of people (by input, new or
+  returning), so checks and tests are weighted to match. It places the voice
+  on four scales (funny or serious, formal or casual, respectful or
+  irreverent, enthusiastic or matter-of-fact), says where it shifts (a
+  failure seen often is calmer), and the same voice carries outside the
+  product: its store page, posts and mail.
 
 The brief is done when the owner can reject a mockup by naming the pillar it
 breaks.
@@ -46,6 +53,11 @@ every control pressed, every state reached. A still hides what only shows on
 focus, on hover or on failure. The report of a change carries what using it
 showed, before and after.
 
+**No spec, no edit.** A screen with no spec gets one before its first
+change, started from the nearest signed-off screen like it. Where the docs
+and a signed-off build disagree, the build wins and the docs are fixed
+first; a rule the agent missed becomes a check.
+
 **A step skipped is said, not hidden.** A medium or large change leaves its
 difference list, what using the screen showed, its before/after pair and its
 findings in the spec's Record (`templates.md`), each as a path, or as "not
@@ -64,16 +76,26 @@ A step is done when its "done when" holds.
 |---|---|---|
 | 1. Brief | The brief above. A distinct area gets its own short one | The owner can reject a mockup by naming a pillar |
 | 2. References | Tear down what the owner pointed at, and what else solves the same problem (`references.md`) | Every pillar has a reference, and each reference has a card |
-| 3. Flow, wireframe, spec | List the states; map every flow, the way back included; greyscale boxes at real size; the screen spec (`templates.md`), with nothing invented: what nobody fixed is "not decided", and the wireframe does not say it either | The spec answers every heading, nothing on it is invented, and the checklist passes on the wireframe |
+| 3. Flow, wireframe, spec | List the states; map every flow, the way back included; greyscale boxes at real size; the screen spec (`templates.md`), with nothing invented: what nobody fixed is "not decided", and the wireframe does not say it either | The spec answers every heading, nothing on it is invented, the checklist passes on the wireframe, and at least one person who has not seen it has had a first-click or task test on it |
 | 4. Explore | Three mockups, shown side by side, that really differ: between any two, at most one of the layout, the type, the colour and the key image is shared, checked with the squint. The owner picks one or merges parts; merging usually beats picking a winner | One merged direction, and its reason written in the spec |
-| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound. Then a subtraction pass: take off everything the screen does not need | It passes the checks, and the owner has used it |
+| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound. Then a subtraction pass: take off everything the screen does not need; what a ranked job needs is put a step away, not removed, and removing a capability is a question for the owner | It passes the checks, and the owner has used it |
 | 6. Extract the rules | Take the rules and tokens from that screen into the project's rules; each new rule names its pillar | The finished screen needs no exception to its own rules |
 | 7. Roll out | Screen by screen from the specs, the theme or kit before the screen | The checklist passes, and the owner has seen a before/after of each |
 | 8. Polish | Motion and sound, each with its off switch | A before/after justifies each effect, and none delays input |
 | 9. Validate | People who have not seen it, in rounds of three to five; fix between rounds (`validation.md`) | Core tasks succeed unaided, and a round finds nothing new that blocks |
 
+Testing with people starts early, not at step 9: a finding on a wireframe
+still changes the structure, cheaply, and rough work draws franker answers.
+
 While the owner is the only reviewer, step 9 stays unverified, and the docs
-say so wherever they rely on it.
+say so wherever they rely on it. One person who has not seen it (a friend, a
+stranger) is far better than none and finds about a third of the problems;
+the result is recorded as one person's. A finding from one person may be
+fixed, but becomes a rule only when a second shows the same. A helper given
+only the goal, in words that are not the interface's, and no other context,
+is a cheaper stand-in: its first press and dead ends are logged, reported as
+a stand-in and never as evidence from people, and become the next human
+test's tasks.
 
 ## Rounds
 
@@ -81,8 +103,10 @@ Between review stops a screen moves in rounds, each answering the owner's
 remarks since the last.
 
 - **A round shows what its remarks are about:** the changed screen, a
-  before/after of the changed region, and its squint. Every other variant
-  (states, sizes, alternatives) waits for a stop, or for a remark about one.
+  before/after of the changed region, and its squint. The check before it is
+  sent looks at the whole screen's balance (M-31), not only the region.
+  Every other variant (states, sizes, alternatives) waits for a stop, or for
+  a remark about one.
   Rendering every variant every round buries the owner in images.
 - **Every "it's off" becomes a check** on the next render, and the check
   measures what the owner looked at. A check that measures something nearby
@@ -94,7 +118,15 @@ remarks since the last.
   its remark is about the same part as the round before and the round table
   shows neither kept. At the second, stop changing the screen: find how the
   real thing works, write it down as rules, and bring two or three options
-  side by side instead of a third guess.
+  side by side instead of a third guess. At least one of them is a different
+  structure, not the current one re-tuned.
+- **The third remark about one part calls for its rule,** even when every
+  round was kept. Count remarks per part, not rounds kept: at the third,
+  stop changing values, find and write down the relation that decides the
+  part (how far, how strong, against what), and fix it in one pass.
+- **A remark about an amount gets a range.** "Too big", "more room",
+  "stronger": show less, as asked and more, side by side in one image, and
+  let the owner pick. One new value tends to overshoot and costs a round.
 - **A set of rounds that ends in a revert is recorded,** as one row saying
   what was tried and what it showed. Before reverting, ask which parts the
   owner would keep; a revert of everything loses the ones they liked.
@@ -122,11 +154,22 @@ commit named; and for anything to be used, not looked at, the one command
 that runs it. A stop that points at a stale build or a file the owner cannot
 find has not happened.
 
+- **Each option carries its label** on the image, in the letters the
+  question uses, and the difference between options is checked to be
+  visible at the size shown before it is sent.
+- **A stop shows work that matches the approved look.** Slices on the way
+  there are tested and committed, not shown.
+- **A stop names its question.** It opens with the pillar or goal the work
+  answers, what is being judged and what is not ready yet ("colour not
+  yet"), and asks what to keep as well as what is off.
+
 ## With the owner
 
 - **Say back an ambiguous remark** before acting on it, naming the image and
   the part.
 - **Ask in their words,** naming what they see, not what the docs call it.
+- **A remark that names a fix is about a problem.** Say back the problem it
+  is meant to solve, and offer their fix beside one that removes the cause.
 - **Never change what they have seen on your own taste.** A taste call of
   yours that would change it is a question for the stop.
 - **Bring conflicts as a numbered list,** each with the ask, the rule it meets
@@ -153,4 +196,6 @@ find has not happened.
 | Helpers (subagents) | Research and audit in parallel, read-only | Edit the product. Their claims are checked against the diff, the checks and the images before use |
 
 A helper starts with no memory: its brief carries the owner's words and the
-rules it needs, in full.
+rules it needs, in full. Several helpers auditing one screen each review
+it blind to the others and to the agent's findings; the lists are merged
+after, with how many found each.
