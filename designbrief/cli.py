@@ -85,7 +85,7 @@ def cmd_check(args) -> int:
         problems = check_mod.check_kernel(inbox=(home / "inbox") if home else None)
     else:
         problems = check_mod.check_project(_project(args))
-        for note in check_mod.open_records(_project(args)):
+        for note in check_mod.open_records(_project(args)) + check_mod.open_specs(_project(args)):
             print("? %s" % note)
     for problem in problems:
         print("- %s" % problem)

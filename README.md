@@ -74,7 +74,11 @@ lacks a field or a section or its index row, a second-hand reference is
 marked `take` or `adapt`, a screen spec is off the screen map or has no
 States section (a heading, or a line that opens with it in bold), a spec's
 Record has a line with nothing on it (a line that says "not done:" is listed
-with a `?` and does not fail), a capture entry tagged `ui` has no feedback-log row saying where it
+with a `?` and does not fail), a screen is done (in its spec's `**Status:**`
+line or on its row of the screen map) while its Record does not say the owner
+has used it or its "Done when" has a line not ticked, the spec and the map name
+two statuses, a row of the map is past proposed and links no spec (a started
+spec with no "Done when" lines is listed with a `?`), a capture entry tagged `ui` has no feedback-log row saying where it
 landed, or a skill carries a capture tag: a skill says what to do now, and
 the log keeps why.
 
@@ -94,6 +98,10 @@ comment with no reason does not. `scan contrast` and
 Chrome on the machine; without one, `playwright install chromium` downloads a
 browser to drive. Nothing in it is paid or needs an account, and
 `pip download playwright` keeps a copy of the package.
+
+Each problem ends with what to do about it, and the kernel's tests break a
+sound project once for every check, so a check that could not fail does not
+ship.
 
 A project can ask more of its screen specs: `"spec_sections": ["Input",
 "Not decided"]` in `.design-brief/config.json` makes `check` fail a spec

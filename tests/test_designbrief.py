@@ -1,6 +1,7 @@
 """The whole loop on a throwaway project: set up, record, check, learn, upgrade."""
 from __future__ import annotations
 
+import ast
 import contextlib
 import datetime
 import io
@@ -327,6 +328,35 @@ class SpecCheckTest(ProjectCase):
         self.assertEqual(len(notes), 1)
         self.assertIn("Before/after pair", notes[0])
 
+    def test_a_done_screen_needs_the_owner_to_have_used_it(self):
+        self.write_spec(
+            "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Record\n\n"
+            "- Owner has used it: not done: Polnareff has not held it yet\n"
+        )
+        self.assertIn("does not say the owner has used it", "\n".join(check.check_screens(self.project)))
+        self.write_spec(
+            "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Record\n\n"
+            "- Owner has used it: 2026-11-02, \"it points true\"\n"
+        )
+        self.assertEqual(check.check_screens(self.project), [])
+
+    def test_the_map_and_the_spec_agree_on_a_status(self):
+        (self.project.path("screens") / "arrow.md").write_text(
+            "# Arrow\n\n**Status:** in work\n\n## States\nEmpty.\n"
+        )
+        with self.project.screens_index.open("a") as handle:
+            handle.write("| Arrow | [[design/screens/arrow]] | point the way | done |\n")
+        problems = "\n".join(check.check_screens(self.project))
+        self.assertIn("its status is in work, and the screen map says done", problems)
+        self.assertIn("does not say the owner has used it", problems)
+
+    def test_a_status_only_on_the_map_is_read_from_there(self):
+        self.write_spec("# Arrow\n## States\nEmpty.\n")
+        self.assertEqual(check.check_screens(self.project), [])
+        with self.project.screens_index.open("a") as handle:
+            handle.write("| Arrow | [[design/screens/arrow]] | point the way | done |\n")
+        self.assertIn("does not say the owner has used it", "\n".join(check.check_screens(self.project)))
+
     def test_the_projects_opt_in_sections_are_enforced(self):
         config = self.root / ".design-brief/config.json"
         settings = json.loads(config.read_text())
@@ -338,6 +368,137 @@ class SpecCheckTest(ProjectCase):
         self.assertIn("no `Input` section", problems)
         self.write_spec("# Arrow\n## States\nEmpty.\n- **Input:** ui_cancel goes back.\n")
         self.assertEqual(check.check_screens(self.project), [])
+
+
+    def test_a_started_row_needs_a_spec(self):
+        with self.project.screens_index.open("a") as handle:
+            handle.write("| Proposed | none yet | later | proposed |\n| Arrow | none yet | point the way | in work |\n")
+        (problem,) = check.check_screens(self.project)
+        self.assertIn("`Arrow` is in work and links no spec", problem)
+        self.assertIn('design-brief screen "Arrow"', problem)
+
+    def test_a_done_screen_has_every_done_when_line_ticked(self):
+        spec = (
+            "# Arrow\n\n**Status:** %s\n\n## States\nEmpty.\n## Done when\n\n- [x] It points at a user\n"
+            "- [%s] It gives a Stand\n## Record\n\n- Owner has used it: 2026-11-02, \"it points true\"\n"
+        )
+        self.write_spec(spec % ("done", " "))
+        (problem,) = check.check_screens(self.project)
+        self.assertIn('1 `Done when` line(s) are not ticked (first: "It gives a Stand")', problem)
+        self.write_spec(spec % ("used", " "))
+        self.assertEqual(check.check_screens(self.project), [])
+        self.write_spec(spec % ("done", "x"))
+        self.assertEqual(check.check_screens(self.project), [])
+
+    def test_a_started_spec_that_does_not_say_when_it_is_done_is_listed(self):
+        self.write_spec("# Arrow\n\n**Status:** in work\n\n## States\nEmpty.\n")
+        self.assertEqual(check.check_screens(self.project), [])
+        (note,) = check.open_specs(self.project)
+        self.assertIn("does not say when it is done", note)
+        self.write_spec("# Arrow\n\n**Status:** in work\n\n## States\nEmpty.\n## Done when\n- [ ] It points\n")
+        self.assertEqual(check.open_specs(self.project), [])
+        records.screen(self.project, "Stand select", "pick a Stand")
+        self.assertEqual(check.open_specs(self.project), [])
+
+
+def _row(root, row):
+    with (root / "docs/design/screens/index.md").open("a") as handle:
+        handle.write(row)
+
+
+def _spec(root, body, row="| Arrow | [[design/screens/arrow]] | | |\n"):
+    (root / "docs/design/screens/arrow.md").write_text(body)
+    _row(root, row)
+
+
+def _capture(root, body):
+    folder = root / "docs/meta/capture"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "2026-11-03.md").write_text(body)
+
+
+USED = "## Record\n\n- Owner has used it: 2026-11-02, \"it points true\"\n"
+ENTRY = "## C-2026-11-03-01 — The bar\n\n> \"too thin\"\n\nRecorded 2026-11-03 10:00. Tags: ui. Summary: x\n"
+
+# A sound project broken one way at a time: (the check, what was broken, the breakage, what check says).
+BREAKS = [
+    ("check_project", "a core doc deleted",
+     lambda root: (root / "docs/design/rules.md").unlink(), "is missing (rules in the settings)"),
+    ("check_kernel_files", "a kernel file edited",
+     lambda root: (root / ".design-brief/method/process.md").write_text("ours now\n"), "was edited here"),
+    ("check_kernel_files", "a kernel file deleted",
+     lambda root: (root / ".design-brief/packs/web.md").unlink(), "behind the kernel"),
+    ("check_cards", "a card with a field taken out",
+     lambda root: [p.write_text(p.read_text().replace("verdict: parked\n", ""))
+                   for p in [root / records.card(Project.load(root), "Stone Ocean", "discs", problem="p")]],
+     "no `verdict:` in its front matter"),
+    ("check_cards", "a card off the index",
+     lambda root: [records.card(Project.load(root), "Stone Ocean", "discs", problem="p"),
+                   (root / "docs/design/references/index.md").write_text("# References\n")],
+     "no row in docs/design/references/index.md"),
+    ("check_screens", "a spec off the map",
+     lambda root: (root / "docs/design/screens/arrow.md").write_text("# Arrow\n## States\nEmpty.\n"),
+     "not on the screen map"),
+    ("check_screens", "a spec with no states",
+     lambda root: _spec(root, "# Arrow\n"), "no States section"),
+    ("check_screens", "a Record line left empty",
+     lambda root: _spec(root, "# Arrow\n## States\nEmpty.\n## Record\n\n- Findings:\n"), "Record has nothing for"),
+    ("check_screens", "a done the owner has not used",
+     lambda root: _spec(root, "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n"),
+     "does not say the owner has used it"),
+    ("check_screens", "a done with a line not ticked",
+     lambda root: _spec(root, "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Done when\n- [ ] It points\n" + USED),
+     "`Done when` line(s) are not ticked"),
+    ("check_screens", "the map and the spec disagreeing",
+     lambda root: _spec(root, "# Arrow\n\n**Status:** in work\n\n## States\nEmpty.\n",
+                        "| Arrow | [[design/screens/arrow]] | | used |\n"),
+     "and the screen map says used"),
+    ("check_screens", "a started row with no spec",
+     lambda root: _row(root, "| Arrow | none yet | | in work |\n"),
+     "links no spec"),
+    ("check_screens", "a row linking a spec that is gone",
+     lambda root: _row(root, "| Gone | [[design/screens/requiem]] | | |\n"),
+     "does not exist: requiem"),
+    ("check_feedback", "a ui remark with no row",
+     lambda root: _capture(root, ENTRY), "is tagged ui and has no row"),
+    ("check_feedback", "a row that does not say where it landed",
+     lambda root: [_capture(root, ENTRY), records.remark(Project.load(root), "The bar", "one-off", tag="C-2026-11-03-01")],
+     "does not say where it landed"),
+    ("check_skills", "a capture tag in a skill",
+     lambda root: [(root / ".claude/skills/stand-ui").mkdir(parents=True),
+                   (root / ".claude/skills/stand-ui/SKILL.md").write_text("Keep it small (C-2026-11-02-01).\n")],
+     "capture tag(s)"),
+]
+
+
+class EveryCheckRefusesTest(unittest.TestCase):
+    """Each check is seen failing: a sound project, broken on purpose, is refused, and told what to do."""
+
+    def test_a_sound_project_broken_one_way_is_refused(self):
+        for _, what, breakage, says in BREAKS:
+            with self.subTest(what), tempfile.TemporaryDirectory() as base:
+                root = Path(base) / "speedwagon-foundation"
+                root.mkdir()
+                project, _, _ = install.init(root, ["web"], today="2026-11-01")
+                self.assertEqual(check.check_project(project), [])
+                breakage(root)
+                problems = check.check_project(Project.load(root))
+                hits = [problem for problem in problems if says in problem]
+                self.assertTrue(hits, "%s passed: %s" % (what, problems))
+
+    def test_every_check_has_a_breakage(self):
+        checks = {name for name in vars(check) if name.startswith("check_")} - {"check_kernel"}
+        self.assertEqual(checks, {name for name, _, _, _ in BREAKS})
+
+    def test_every_problem_says_what_to_do(self):
+        doing = (";", "run `")
+        source = Path(check.__file__).read_text(encoding="utf-8")
+        for node in ast.walk(ast.parse(source)):
+            appended = isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "append"
+            if not appended or getattr(node.func.value, "id", "") != "problems":
+                continue
+            text = "".join(part.value for part in ast.walk(node) if isinstance(part, ast.Constant) and isinstance(part.value, str))
+            self.assertTrue(any(mark in text for mark in doing), "line %d names no next step: %s" % (node.lineno, text[:70]))
 
 
 class ScanTest(unittest.TestCase):

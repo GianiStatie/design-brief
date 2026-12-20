@@ -19,6 +19,12 @@ Whatever the size of the task and however sure you are:
 5. Say what you did not do or could not judge. Never report a look you did
    not take as passed (`method/validation.md` § When the agent cannot judge
    an image).
+6. A look is settled on the running product: the whole frame, at the size it
+   is used, with every layer that is on by default. A mockup, a screen opened
+   on its own or a crop explores; it settles nothing.
+7. Never pass a check by weakening it: no edited check, raised allowance,
+   moved status or ticked line that does not hold, unless the owner asked.
+   Say which check is open and why (`method/process.md` § Checks).
 
 ## Sources
 
@@ -33,7 +39,7 @@ Whatever the size of the task and however sure you are:
 Files under `.design-brief/method/` and `.design-brief/packs/` belong to the
 kernel: never edit them here. The project's own docs win a conflict with them.
 
-## Workflow
+## The loop
 
 1. **Retrieve.** Read the project's pillars (direction), the rules, and the
    screen's spec. If the project has no ranked pillars yet, stop and write the
@@ -43,7 +49,9 @@ kernel: never edit them here. The project's own docs win a conflict with them.
    sizes). Press through it as the pack's "Seeing and using a screen" says.
    Write the difference list against the rules. Small, medium or large is the
    size of the largest difference you fix.
-3. **Design what the size asks for.** Large: spec and wireframe, three
+3. **Design what the size asks for.** The spec comes before the build: its
+   states, and its "Done when" lines the owner can tick while using the
+   screen. Large: spec and wireframe, three
    mockups shown side by side and merged by the owner; any two share at most
    one of layout, type, colour and key image. Put nothing on a screen that
    nobody decided (M-20): a price, a rule, a number or a claim you would have
@@ -61,15 +69,55 @@ kernel: never edit them here. The project's own docs win a conflict with them.
    ships". Write what you find as findings (§ Findings): each names the rule
    it breaks; one that names none is a question for the owner or a missing
    rule. Fix broken rules; a taste call that would change something the
-   owner has seen is a question, not a change.
+   owner has seen is a question, not a change. A check you add is seen
+   failing once, on work broken on purpose, before it counts.
 6. **Report:** the size, the pillars touched, what using the screen showed
    before and after, the differences left with their sizes, and any conflict
    as a numbered list with a recommendation. At a review stop, give each
-   image's path and the command that runs the build (`method/process.md`
-   § Review stops).
-7. **Update the docs:** the screen's spec (its round table, and its Record
-   for a medium or large change), the rules if one was set, and run
-   `design-brief check`.
+   image's path and the command that runs the build, and bring what you still
+   find short of the direction as a ranked list the owner answers by number
+   (`method/process.md` § Review stops).
+7. **Update the docs:** the screen's spec (its status, its round table, and
+   its Record for a medium or large change), the rules if one was set, and
+   run `design-brief check`. Each problem it prints ends with what to do:
+   do that, and do not guess. Only the owner's word, given after using the
+   screen, makes it done (`method/process.md` § A screen's status).
+
+## Where to read
+
+Read the one section the situation calls for, by its heading, not the
+method whole.
+
+| When | Read |
+|---|---|
+| The project has no ranked pillars | `method/process.md` § Direction before rules |
+| Deciding how much ceremony a change needs | `method/process.md` § Change sizes |
+| Starting a screen, or asking whether one is finished | `method/process.md` § A screen's status; `method/templates.md` § A screen spec |
+| The owner's remarks keep coming on one screen | `method/process.md` § Rounds |
+| About to show the owner something | `method/process.md` § Review stops |
+| A check fails, or you are adding one | `method/process.md` § Checks; `method/validation.md` § A check that cannot fail |
+| Choosing how to check a screen | `method/validation.md`, the table at its top, then § The checklist |
+| You cannot judge an image | `method/validation.md` § When the agent cannot judge an image |
+| Writing up what a review found | `method/validation.md` § Findings |
+| No spacing scale, type sizes or palette roles yet | `method/system.md` |
+| The owner names another product | The `design-reference` skill; `method/references.md` |
+| A principle is cited by its id (M-NN) | `method/principles.md`, that id only |
+| Anything the platform decides | The pack in `.design-brief/packs/` |
+
+## Habits that fail
+
+- Building first and writing the spec from the result. Write the spec and
+  its "Done when" lines, then build.
+- Taking a yes on a mockup, a lone screen or a crop as a yes to the look.
+- Changing something every screen shares (type, an effect over the whole
+  frame, the panels) inside a fix for one screen. It gets its own stop.
+- Answering "it's off" by nudging one value a round. Show three values side
+  by side; after three rounds, bring different structures.
+- Reporting a pass on something you did not look at, or on a check that
+  could not have failed.
+- Editing the check, the status or the Record to get to "ok".
+- Answering a remark with a code change and no doc, rule or check.
+- Starting the next screen while this one is neither done nor parked.
 
 ## When the owner comments on the interface
 

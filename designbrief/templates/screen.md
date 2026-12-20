@@ -36,6 +36,13 @@ for the owner. Each is off the screen until it is answered._
 
 ## Acceptance
 
+## Done when
+
+_What the owner can see or do in the running product when this screen is
+finished, one line each, written before it is built. Ticked as each holds._
+
+- [ ] _the first thing that must be true_
+
 ## Rounds
 
 | Round | Date | Remark | What changed | Kept |

@@ -10,6 +10,7 @@ each is done on its platform.
 | Reaction words: people pick three to five words, from about 25 that mix the brief's feel words with their opposites and neutral ones | Whether it comes across as the feel words say | Directions, the finished screen. Needs people who have not seen it |
 | Before/after pair, same state, same size | Regressions; whether a change helps | Every medium or large change |
 | Side by side with the north stars | A gap in quality or identity | Each mockup, the finished screen |
+| Every screen on one sheet, captured from the running product | Screens that pass one by one and do not belong together: two kinds of panel, type that changes character, an effect on one screen and missing on the next | Before the rollout, every few screens during it, before a release |
 | 5-second look: show it, hide it, ask what they remember and what they would press | A weak first impression | Directions, the finished screen. With the owner alone it checks look and hierarchy, not learnability |
 | The checklist below | Missing feedback, inconsistency, lost focus, an unreachable control | Every screen |
 | First-click test | Wrong placement or labels | Wireframes, the finished screen. Needs people who have not seen it; one is far better than none |
@@ -19,7 +20,13 @@ each is done on its platform.
 | Arithmetic, no model: `design-brief scan` | A grey that fails 4.5:1, a target under its size, a page wider than the screen, a picture or a control with no name, a stylesheet typed against its pack (a hover or a motion outside its query, text in px), an engine project's themes and scenes read as text (a text colour against its ground, a font size off the grid, a scale that is not whole, a negative gap) | Any screen, on request and in CI (exit 1 on a finding). What it could not read it lists as not checked, and those are still looked at by eye. The core is standard library; the page pass needs the `browser` extra |
 
 - **"It looks amateur"** is caught by the squint, the 5-second look, the side
-  by side and before/after pairs.
+  by side and before/after pairs, and across screens by the sheet of all of
+  them.
+- **A stand-in is judged as a stand-in.** A mockup, a screen opened on its
+  own or an enlarged crop shows a difference; it does not show the product.
+  What only the running product has (the layers over every screen, the real
+  size, what sits behind a sheet) is judged there, and a look is settled
+  there (`process.md` § Review stops).
 - **"It is confusing or slow"** is caught by using it, first-click and task
   tests, and usage data.
 - **Asking testers:** never "do you like it?"; a handful of people give no
@@ -91,6 +98,20 @@ a look that did not happen.
 | States | The dump taken in each state, compared: no rect moves but the one that changed |
 | Text | `design-brief scan`: contrast, sizes, clipping from the dump |
 | Identity, and whether it looks right | Not judged. It goes to the owner as a question, with the image |
+
+### A check that cannot fail
+
+A check that has never been seen failing proves nothing: it may be too weak
+to refuse anything, and work then passes it whatever its state.
+
+- When a check is added (a test, a scan rule, a line of the bookkeeping),
+  break what it guards on purpose and see it refuse. Put the breakage back.
+- When a screen passed every check and the owner still found it wrong, ask
+  of each check that passed what it would have refused. One that would have
+  refused nothing is a finding against the checks.
+- A check too weak to fail is strengthened or removed, never left to count.
+- What no check can refuse (identity, whether it looks right) is the
+  owner's, and is not reported as checked.
 
 ## Findings
 

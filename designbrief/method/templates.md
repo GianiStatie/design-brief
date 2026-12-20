@@ -70,6 +70,8 @@ the product's states it shows through.
 is, not as it should be: use it, write what is there, and put the difference
 list in its Record. The differences are then sized like any change.
 
+- Status: proposed, in work, used or done (`process.md` § A screen's
+  status).
 - Purpose, in one sentence; how you get here and how you leave.
 - One primary action; the secondary ones.
 - Hierarchy: first, second, third (what should win the squint).
@@ -82,12 +84,16 @@ list in its Record. The differences are then sized like any change.
 - Not decided: the facts a screen needs that nobody has fixed yet, each with
   the question for the owner. Until one is answered, the screen does not say it.
 - Acceptance: the squint, the 5-second questions, the first-click tasks.
+- Done when: what the owner can see or do in the running product when the
+  screen is finished, as `- [ ]` lines written before it is built and ticked
+  as each holds. A line the owner cannot tick while using it is not one.
 - Rounds: a table of round, date, the remark, what changed, kept or dropped.
 - Record: what was done for the last medium or large change, one line each:
   the difference list, what using it showed before and after, the
   before/after pair, the compass table, the findings, the subtraction pass,
-  and that the owner has used it. A line is a path or a link, "does not
-  apply:" with the reason, or "not done:" with the reason.
+  and that the owner has used it (the date, and what they said). A line is a
+  path or a link, "does not apply:" with the reason, or "not done:" with the
+  reason.
 
 ## A feedback-log row
 

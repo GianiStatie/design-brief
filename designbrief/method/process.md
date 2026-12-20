@@ -78,9 +78,9 @@ A step is done when its "done when" holds.
 | 2. References | Tear down what the owner pointed at, and what else solves the same problem (`references.md`) | Every pillar has a reference, and each reference has a card |
 | 3. Flow, wireframe, spec | List the states; map every flow, the way back included; greyscale boxes at real size; the screen spec (`templates.md`), with nothing invented: what nobody fixed is "not decided", and the wireframe does not say it either | The spec answers every heading, nothing on it is invented, the checklist passes on the wireframe, and at least one person who has not seen it has had a first-click or task test on it |
 | 4. Explore | Three mockups, shown side by side, that really differ: between any two, at most one of the layout, the type, the colour and the key image is shared, checked with the squint. The owner picks one or merges parts; merging usually beats picking a winner | One merged direction, and its reason written in the spec |
-| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound. Then a subtraction pass: take off everything the screen does not need; what a ranked job needs is put a step away, not removed, and removing a capability is a question for the owner | It passes the checks, and the owner has used it |
+| 5. One screen, finished | Build one screen to shipping quality: every state, motion and sound. Then a subtraction pass: take off everything the screen does not need; what a ranked job needs is put a step away, not removed, and removing a capability is a question for the owner | It passes the checks, and the owner has used it and called it done |
 | 6. Extract the rules | Take the rules and tokens from that screen into the project's rules; each new rule names its pillar | The finished screen needs no exception to its own rules |
-| 7. Roll out | Screen by screen from the specs, the theme or kit before the screen | The checklist passes, and the owner has seen a before/after of each |
+| 7. Roll out | Screen by screen from the specs, the theme or kit before the screen; every few screens, all of them together on one sheet | The checklist passes, the owner has seen a before/after of each, and the sheet reads as one product |
 | 8. Polish | Motion and sound, each with its off switch | A before/after justifies each effect, and none delays input |
 | 9. Validate | People who have not seen it, in rounds of three to five; fix between rounds (`validation.md`) | Core tasks succeed unaided, and a round finds nothing new that blocks |
 
@@ -96,6 +96,40 @@ only the goal, in words that are not the interface's, and no other context,
 is a cheaper stand-in: its first press and dead ends are logged, reported as
 a stand-in and never as evidence from people, and become the next human
 test's tasks.
+
+### A screen's status
+
+A screen's spec carries its status, and the screen map shows it, so progress
+is counted in screens and not in changes.
+
+| Status | Means |
+|---|---|
+| proposed | It has a row or a spec; the work has not started |
+| in work | It is being designed or built |
+| used | Every state is built, and the owner has used that build in the running product; what is left comes from their remarks on it |
+| done | The owner has used it since its last change and has said it is done |
+
+- **Only the owner's word makes a screen done,** given after using it. A yes
+  to an image leaves the status where it was.
+- **A change reopens a done screen:** it is in work until the owner has used
+  it again.
+- **The spec comes first.** A screen is in work once its spec lists its
+  states and says when it is done ("Done when", `templates.md`): lines the
+  owner can tick while using it. They are written before it is built and
+  changed only with the owner.
+- **The spec and the map agree.** `design-brief check` fails a done whose
+  Record does not say the owner has used it or whose "Done when" has a line
+  not ticked, a map row that names another status than its spec, and a row
+  past proposed that links no spec.
+
+### The whole product, together
+
+Screens that each pass their own checklist can still fail to belong together:
+two kinds of panel, type that changes character, an effect present on one
+screen and missing on the next. Before the rollout and again every few
+screens, every screen is captured from the running product onto one sheet and
+judged as a set (`validation.md`). What does not belong is a finding against
+the system (`system.md`), and is fixed there, not screen by screen.
 
 ## Rounds
 
@@ -162,6 +196,16 @@ find has not happened.
 - **A stop names its question.** It opens with the pillar or goal the work
   answers, what is being judged and what is not ready yet ("colour not
   yet"), and asks what to keep as well as what is off.
+- **A look is settled on the running product.** A mockup, a screen opened on
+  its own or an enlarged crop can explore and compare. The yes that settles
+  how something looks is given on the product running as it ships: the whole
+  frame, at the size it is used, with every layer that is on by default. A
+  yes given on a crop is a yes to the crop.
+- **A stop carries the agent's findings.** With what it shows, the agent
+  lists what it still finds short of the direction and the north stars,
+  ranked (`validation.md` § Findings), a taste question marked as one. The
+  owner answers each by number: fix, leave, or not a problem. The agent lists
+  and does not apply (§ With the owner).
 
 ## With the owner
 
@@ -187,15 +231,45 @@ find has not happened.
   (`references.md` § The short answer); the full teardown starts when
   something is to be taken.
 
+## Checks
+
+A check stands in for the owner between stops, so it is worth what it can
+refuse.
+
+- **A check is seen failing before it counts.** Whoever adds one breaks what
+  it guards, on purpose, and sees it refuse; a check never seen failing may
+  be passing everything (`validation.md` § A check that cannot fail).
+- **Never pass by weakening the rule.** A check that fails is answered by
+  changing the work. Not by editing the check, raising an allowance, adding
+  a waiver, moving a status, ticking a line that does not hold, or writing a
+  Record line that says more than was done, unless the owner asked for that.
+  When the work cannot be made to pass, say which check is open and why.
+- **A failure says what to do next:** the file, what is wrong, and the line
+  or command that mends it. A project's own checks are written the same way,
+  so nobody guesses at a fix.
+- **A passing check is not a look.** It says the bookkeeping is true; the
+  owner using the screen says it is finished.
+
 ## Roles
 
 | Who | Does | Does not |
 |---|---|---|
 | Owner | Sets the direction; approves pillars, references and mockups at stops; has the last word on taste | — |
-| Agent | Holds the owner's intent; writes the docs; builds, as the only writer; runs the checks; runs the feedback loop | Treat its own review as the last check; change what the owner has seen on a taste call |
+| Agent | Holds the owner's intent; writes the docs; builds, as the only writer; runs the checks; brings its findings to each stop; runs the feedback loop | Treat its own review as the last check; change what the owner has seen on a taste call; weaken a check to pass it |
 | Helpers (subagents) | Research and audit in parallel, read-only | Edit the product. Their claims are checked against the diff, the checks and the images before use |
 
 A helper starts with no memory: its brief carries the owner's words and the
 rules it needs, in full. Several helpers auditing one screen each review
 it blind to the others and to the agent's findings; the lists are merged
 after, with how many found each.
+
+## Where these come from
+
+Seven rules here are assumptions: a look is settled on the running product, a
+screen has a status, the whole product is put on one sheet, the agent
+brings its findings to a stop, a spec says when its screen is done before it
+is built, a check is seen failing before it counts, and a check is never
+passed by weakening it. They answer work that passed every check, was
+approved image by image, and still did not read as a finished product. They
+are not proven by a blind run of this method, and a project's owner may
+overrule them.
