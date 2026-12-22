@@ -54,6 +54,15 @@ class LibraryTest(ProjectCase):
         self.assertIn('Image (approved)', text)
         self.assertIn('No current approved pattern', text)
 
+    def test_context_keeps_evidence_visible_without_repeating_structured_records(self):
+        self.record()
+        brief = context.context(self.project, 'dense attributes')
+        self.assertIn('Image (current): meta/roster.png', brief)
+        self.assertIn('Scope: Attribute grouping only', brief)
+        self.assertNotIn('# Reuse attributes-v1', brief)
+        self.assertNotIn('Recover: Capture Star Platinum', brief)
+        self.assertIn('Recover: Capture Star Platinum', library.packet(self.project, 'dense attributes'))
+
     def test_pattern_approval_requires_record_but_does_not_approve_current_image(self):
         with self.assertRaisesRegex(DesignBriefError, 'needs an explicit'):
             self.record(status='approved')

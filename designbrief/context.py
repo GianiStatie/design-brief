@@ -62,6 +62,8 @@ def context(project: Project, task: str, limit: int = 8) -> str:
     always, ranked = [], []
     for path in _files(project):
         for section in sections(path):
+            if '```design-pattern' in section['body']:
+                continue  # The visual pack already presents these structured records.
             for key, pattern in ALWAYS:
                 if path == project.path(key) and pattern.search(section["heading"]):
                     always.append((path, section))
@@ -80,7 +82,7 @@ def context(project: Project, task: str, limit: int = 8) -> str:
     hits = [item for item in ranked if (item[2], item[3]["start"]) not in shown][:limit]
     out += ["", "For this task:"]
     out += [_line(project, path, section) for _, _, path, section in hits] or ["  nothing matched; read the rules and the screen map."]
-    out += ["", library.packet(project, task)]
+    out += ["", library.packet(project, task, compact=True)]
     out += ["", "Packs: %s. Method: %s/method/ (process, principles, feedback, references, validation, templates)." % (
         ", ".join(project.packs) or "none", KERNEL_REL,
     )]

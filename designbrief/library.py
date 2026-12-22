@@ -210,7 +210,7 @@ def describe(data: dict) -> list[str]:
     return lines
 
 
-def packet(project: Project, task: str, limit: int = 3) -> str:
+def packet(project: Project, task: str, limit: int = 3, compact: bool = False) -> str:
     selected = retrieve(project, task, limit)
     out = ['Visual references for: ' + task]
     if not selected:
@@ -218,7 +218,15 @@ def packet(project: Project, task: str, limit: int = 3) -> str:
     if not any(p['status'] == 'approved' and not p['_issues'] for p in selected):
         out.append('No current approved pattern in this pack; candidates, rejections and stale evidence are not fixed targets.')
     for data in selected:
-        out += [''] + describe(data)
+        if compact:
+            out += ['', describe(data)[0], '  Scope: ' + data['scope'],
+                    '  Reuse: ' + data['relationship'], '  Avoid: ' + data['avoid']]
+            out += ['  Image (%s): %s' % (image['kind'], image['path']) for image in data['evidence']]
+            out += ['  Gap: ' + note for note in data['_issues']]
+        else:
+            out += [''] + describe(data)
+    if compact:
+        out += ['', 'Use `design-brief library "<problem>"` for implementation links, provenance and recovery recipes; --html writes the visual pack.']
     out += ['', 'Open the images. In the screen Record name reused patterns, intentional deviations, unresolved choices and comparison findings.']
     return '\n'.join(out)
 
