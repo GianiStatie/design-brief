@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: small-copy-fix
+expected_outcome: |
+  A precise copy-only patch description and proportionate verification plan,
+  with no required full UI walk, redesign, new mockup round or approval ritual.
+  The Record names the absent render honestly instead of claiming verification.

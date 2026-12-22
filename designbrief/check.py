@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import learn
 from .install import sync
-from .project import PACKAGE, SKILL_REL, Project
+from .project import PACKAGE, SKILL_REL, DesignBriefError, Project
 from .records import SEEN, STATUSES, TAG, VERDICTS, cells
 
 CARD_FIELDS = ("id", "source", "asked", "problem", "seen", "evidence", "verdict", "target", "status")
@@ -41,11 +41,16 @@ def front_matter(text: str) -> dict:
 
 
 def check_kernel_files(project: Project) -> list[str]:
-    result = sync(project, write=False)
+    try:
+        result = sync(project, write=False)
+    except DesignBriefError as error:
+        return [str(error)]
     problems = [
-        "%s is behind the kernel: run `design-brief upgrade`" % rel
+        "%s differs from running kernel: run `design-brief upgrade`" % rel
         for rel in result.added + result.changed + result.removed
     ]
+    if result.version_changed:
+        problems.append("kernel version metadata differs: run `design-brief upgrade`")
     problems += [
         "%s was edited here; it is the kernel's. Move the change to the project's own docs, "
         "or send it with `design-brief learn`, then `design-brief upgrade --force`" % rel
@@ -122,7 +127,7 @@ NOT_USED = re.compile(r"^(?:not done|does not apply)\b", re.I)
 
 
 DONE_WHEN = re.compile(r"^#{1,6}\s*Done when\s*$(.*?)(?=^#{1,6}\s|\Z)", re.M | re.S | re.I)
-BOX = re.compile(r"^\s*[-*]\s*\[([ xX])\]\s*(.+?)\s*$", re.M)
+BOX = re.compile(r"^[ \t]*[-*][ \t]*\[([ xX])\][ \t]*(\S[^\n]*?)[ \t]*$", re.M)
 STARTED = ("in work", "used", "done")
 
 
@@ -252,6 +257,12 @@ def check_screens(project: Project) -> list[str]:
                 "the date and what they said, or a status short of done" % project.relative(path)
             )
         open_lines = [text for ticked, text in done_when(spec) if not ticked]
+        if "done" in mapped | {own} and not done_when(spec):
+            problems.append(
+                "%s: it is done with no nonempty `Done when` criteria; write observable "
+                "`- [ ] ...` criteria and verify them with the owner before marking it done"
+                % project.relative(path)
+            )
         if "done" in mapped | {own} and open_lines:
             problems.append(
                 "%s: it is done, and %d `Done when` line(s) are not ticked (first: \"%s\"); tick each once "

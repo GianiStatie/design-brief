@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -80,6 +81,49 @@ class InitTest(ProjectCase):
 
 
 class UpgradeTest(ProjectCase):
+    def test_an_older_executable_cannot_write_or_relabel_a_newer_project(self):
+        before = {str(p.relative_to(self.root)): p.read_bytes()
+                  for p in self.root.rglob('*') if p.is_file()}
+        with mock.patch.object(install, '__version__', '0.0.1'):
+            for args in (["upgrade"], ["upgrade", "--force"], ["upgrade", "--check"],
+                         ["init", "--packs", "godot"]):
+                with self.subTest(args=args):
+                    code, out = run(["--root", str(self.root), *args])
+                    self.assertNotEqual(code, 0)
+                    self.assertIn("newer than running kernel", out)
+                    after = {str(p.relative_to(self.root)): p.read_bytes()
+                             for p in self.root.rglob('*') if p.is_file()}
+                    self.assertEqual(after, before)
+            problems = '\n'.join(check.check_kernel_files(self.project))
+            self.assertIn('newer than running kernel', problems)
+            self.assertNotIn('behind', problems)
+
+    def test_both_version_records_protect_against_downgrades(self):
+        for name in ('config.json', 'manifest.json'):
+            with self.subTest(name=name):
+                path = self.root / '.design-brief' / name
+                original = path.read_bytes()
+                data = json.loads(original)
+                data['version'] = '99.0.0'
+                path.write_text(json.dumps(data))
+                code, out = run(['--root', str(self.root), 'upgrade', '--force'])
+                self.assertNotEqual(code, 0)
+                self.assertIn('newer than running kernel', out)
+                self.assertEqual(json.loads(path.read_text())['version'], '99.0.0')
+                path.write_bytes(original)
+
+    def test_upgrade_checks_version_metadata_even_when_bytes_match(self):
+        for name in ('config.json', 'manifest.json'):
+            path = self.root / '.design-brief' / name
+            data = json.loads(path.read_text())
+            data['version'] = '0.0.1'
+            path.write_text(json.dumps(data))
+        code, out = run(['--root', str(self.root), 'upgrade', '--check'])
+        self.assertEqual(code, 1)
+        self.assertIn('version', out)
+        self.assertEqual(run(['--root', str(self.root), 'upgrade'])[0], 0)
+        self.assertEqual(check.check_project(Project.load(self.root)), [])
+
     def test_a_local_edit_is_reported_and_kept(self):
         target = self.root / ".design-brief/method/process.md"
         target.write_text("edited here\n")
@@ -91,12 +135,12 @@ class UpgradeTest(ProjectCase):
         self.assertNotEqual(target.read_text(), "edited here\n")
         self.assertEqual(check.check_project(self.project), [])
 
-    def test_a_deleted_kernel_file_is_behind_until_upgraded(self):
+    def test_a_deleted_kernel_file_differs_until_upgraded(self):
         (self.root / ".design-brief/packs/web.md").unlink()
         code, out = run(["--root", str(self.root), "upgrade", "--check"])
         self.assertEqual(code, 1)
         self.assertIn("added: .design-brief/packs/web.md", out)
-        self.assertTrue(any("behind the kernel" in p for p in check.check_project(self.project)))
+        self.assertTrue(any("differs from running kernel" in p for p in check.check_project(self.project)))
         self.assertEqual(run(["--root", str(self.root), "upgrade"])[0], 0)
         self.assertEqual(check.check_project(self.project), [])
 
@@ -330,15 +374,30 @@ class SpecCheckTest(ProjectCase):
 
     def test_a_done_screen_needs_the_owner_to_have_used_it(self):
         self.write_spec(
-            "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Record\n\n"
+            "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Done when\n- [x] It points\n## Record\n\n"
             "- Owner has used it: not done: Polnareff has not held it yet\n"
         )
         self.assertIn("does not say the owner has used it", "\n".join(check.check_screens(self.project)))
         self.write_spec(
-            "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Record\n\n"
+            "# Arrow\n\n**Status:** done\n\n## States\nEmpty.\n## Done when\n- [x] It points\n## Record\n\n"
             "- Owner has used it: 2026-11-02, \"it points true\"\n"
         )
         self.assertEqual(check.check_screens(self.project), [])
+
+    def test_done_requires_nonempty_criteria_in_spec_or_map(self):
+        for section in ('', '## Done when\n', '## Done when\nSomeday.\n',
+                        '## Done when\n- [x] \n'):
+            for location in ('spec', 'map'):
+                with self.subTest(section=section, location=location):
+                    self.project.screens_index.write_text('# Screens\n')
+                    self.write_spec('# Arrow\n' + ('**Status:** done\n' if location == 'spec' else '')
+                                    + '## States\nEmpty.\n' + section
+                                    + '## Record\n- Owner has used it: 2026-11-02, "it points true"\n')
+                    if location == 'map':
+                        with self.project.screens_index.open('a') as handle:
+                            handle.write('| Arrow | [[design/screens/arrow]] | done |\n')
+                    self.assertIn('no nonempty `Done when` criteria',
+                                  '\n'.join(check.check_screens(self.project)))
 
     def test_the_map_and_the_spec_agree_on_a_status(self):
         (self.project.path("screens") / "arrow.md").write_text(
@@ -427,7 +486,7 @@ BREAKS = [
     ("check_kernel_files", "a kernel file edited",
      lambda root: (root / ".design-brief/method/process.md").write_text("ours now\n"), "was edited here"),
     ("check_kernel_files", "a kernel file deleted",
-     lambda root: (root / ".design-brief/packs/web.md").unlink(), "behind the kernel"),
+      lambda root: (root / ".design-brief/packs/web.md").unlink(), "differs from running kernel"),
     ("check_cards", "a card with a field taken out",
      lambda root: [p.write_text(p.read_text().replace("verdict: parked\n", ""))
                    for p in [root / records.card(Project.load(root), "Stone Ocean", "discs", problem="p")]],

@@ -24,9 +24,12 @@ bring back something this project would have made.
 
 In order. Each ends with something written on the card.
 
-1. **Frame.** Write the problem here in one sentence. If the owner named only
-   a source, do not guess: give three readings of what they might want from
-   it and ask them to pick. Stop until they answer.
+1. **Frame and open the card.** Write the problem here in one sentence. If
+   the owner named only a source, do not guess: give three readings of what
+   they might want from it and ask them to pick. Stop until they answer.
+   Once the problem is clear, write the card now with `design-brief card`
+   (`--seen second-hand --verdict parked` until you have looked) and fill
+   `problem:`, `asked:` and `target:`; later steps update the same card.
 2. **Observe.** Look at the real thing: use it, or read screenshots as images,
    not the page's text. You cannot watch video: for motion, ask the owner for
    a clip, cut frames (`ffmpeg -i clip.mp4 -vf fps=12 f_%03d.png`), read a run
@@ -41,19 +44,23 @@ In order. Each ends with something written on the card.
 6. **Translate.** For one named screen or system, three versions that differ
    in kind, in this project's own terms. Pick one and say why.
 7. **Prove.** The cheapest test that could kill it, and what result would.
-   For an interface this hands over to the `ui-design` skill, as a large
-   change with an owner stop. Do not build past the test without the owner's
-   keep.
-8. **Record.**
+   Size the implementation normally from its difference list (`ui-design`
+   skill); a new pattern or a borrowed look takes an owner stop. Do not build
+   past the test without the owner's keep.
+8. **Record and verify.**
+
+   Update the card's front matter (`seen`, `evidence`, `verdict`, `target`,
+   `status`, `owner_decision`, `reject_if`) and fill its six headings, then
+   run:
 
    ```bash
-   design-brief card --source "<Product — the feature>" --idea "<the idea>" \
-     --problem "<one sentence>" --seen first-hand --verdict adapt --target "<screen>"
    design-brief check
    ```
 
-   Then fill the card's six headings. If the owner's words started this, log
-   them with `design-brief remark … --landed "<the card's path>"`.
+   If the owner's words started this, log them with `design-brief remark …
+   --landed "<the card's path>"`. If step 2 stopped you second-hand, the card
+   is complete as `seen: second-hand`, `verdict: parked`, with its headings
+   filled as far as you got.
 
 ## What to tell the owner
 

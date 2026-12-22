@@ -28,7 +28,7 @@ the engine and nothing else. The project's own rules and style guide win.
   default box, which is where a stray outline usually comes from. Where hover
   is drawn through a style of its own, every type needs that one too, or the
   pointer looks dead while the keys work.
-- **G-04** (M-05) A Button draws its state style, then its focus style, then
+- **G-04** (M-10) A Button draws its state style, then its focus style, then
   its text: an opaque focus texture hides the label. Make the focus style an
   overlay, or the state style itself.
 - **G-05** (M-06) The way back is the `ui_cancel` action for keys and the pad,
@@ -44,13 +44,18 @@ the engine and nothing else. The project's own rules and style guide win.
 - **G-07** (M-11) A tween that is running when a press arrives is finished at
   once, then the press acts. The reduce-motion switch is a setting the game
   owns; the engine does not read the system's. The system's durations live
-  as named constants, and its curves map onto `Tween` as `EASE_OUT` in and
-  `EASE_IN` out, never `TRANS_LINEAR` for a move.
-- **G-08** (M-14) There is no screen reader to rely on in practice: pair every
-  icon with a word, on the control or in a legend that is on screen with it,
-  and show the glyphs of the device used last for the actions on screen. A
-  tool whose controls are icons alone names each one where the pointer or the
-  focus is.
+  as named constants, and its curves map onto `Tween` by setting both the
+  transition and the ease: `set_trans(Tween.TRANS_CUBIC)` with
+  `set_ease(Tween.EASE_OUT)` in, `EASE_IN` out, and an ease-in-out
+  transition for moving in place; never `TRANS_LINEAR` for a move.
+- **G-08** (M-14) Pair every icon with a word, on the control or in a legend
+  on screen with it, and show the glyphs of the device used last for the
+  actions on screen. Godot 4.5+ exposes native accessibility (`Control`'s
+  `accessibility_name`, `accessibility_description`, `accessibility_live` and
+  the `FOCUS_ACCESSIBILITY` mode, experimental on desktop): name controls,
+  announce changes that matter, and test with a real screen reader; a tool
+  whose controls are icons alone names each one where the pointer or focus
+  is.
 - **G-09** (M-17) Lay out with containers and theme constants: one margin
   container at the screen edge, one spacing scale. No negative margins,
   hand-tuned offsets or spacers sized by eye. An offset measured from the art
@@ -79,9 +84,11 @@ the engine and nothing else. The project's own rules and style guide win.
   scene's sub-resources (a material, a `StyleBox`, a gradient): one object
   for every instance, so a widget that writes into one at runtime marks it
   `resource_local_to_scene` or duplicates it.
-- **G-15** (platform-only) For pixel art the window stretches by whole
-  numbers (`scale_mode` integer), textures filter nearest by default, and
-  pixel fonts are imported with no antialiasing and no subpixel positioning.
+- **G-15** (platform-only) For pixel art set the project's default texture
+  filter to Nearest (Godot 4 defaults to Linear, and SubViewports default to
+  Linear too), stretch the window by whole numbers (`scale_mode` integer),
+  and import pixel fonts with no antialiasing and no subpixel positioning.
+  Check `.import` files and each SubViewport as well.
 - **G-16** (M-08) A layer that is not a screen of its own still has a spec: a
   HUD, on-screen controls, a sheet over the game, a first-time guide. Its
   states are the game states it shows through (playing, paused, won, lost).
@@ -108,7 +115,7 @@ the engine and nothing else. The project's own rules and style guide win.
   pixels or its absolute z, not by `visible`.
 - **G-28** (M-10) A `ScrollContainer` clips its children, so an edge row's
   focus border is cut. Inset the scrolled content by the border's width.
-- **G-29** (M-17) For pixel text, `get_string_size()`, `TextServer` glyph
+- **G-29** (M-12) For pixel text, `get_string_size()`, `TextServer` glyph
   boxes and a centred Label measure advances or padded boxes, about a pixel
   off the ink. Read ink bounds from the glyph bitmaps in the font's cache,
   which works headless. A bitmap font takes the theme's `font_color` tint
@@ -121,22 +128,25 @@ the engine and nothing else. The project's own rules and style guide win.
 - **G-21** (platform-only) Using a screen is scripted: a tool script opens the
   scene, sends `ui_down` through every control and back, hovers each one, and
   logs what each input changed (focus owner, visible nodes, styles), with one
-  contact sheet of the states. Its log, before and after, is the evidence a
-  report carries.
+  contact sheet of the states. Its before/after logs are evidence when the
+  change-size table requires interaction checks; copy/colour-only small fixes
+  use inspection instead (`process.md` § Change sizes).
 - **G-22** (platform-only) One screen is rendered without playing to it by
   instancing its scene on a `CanvasLayer` above the running game.
-- **G-23** (platform-only) In a background or hidden-window run no frames are
-  drawn, so a `SubViewport` can come out black in a screenshot: call
-  `RenderingServer.force_draw()` a few times first.
+- **G-23** (platform-only) Under `--headless` Godot draws with a dummy
+  renderer, so screenshots come out blank and `force_draw()` cannot fix them.
+  Use headless for node-tree and layout checks; take a screenshot with a real
+  rendering driver and window (a display or a virtual framebuffer).
 - **G-24** (platform-only) Judge legibility with the game's own post-process
   on (a CRT filter, a palette shader), at the window size players use.
 - **G-25** (platform-only) Under the compatibility renderer, check any
   `CanvasGroup` fade against a real render before relying on it; layers that
   must fade as one may need pre-blending over a known ground.
-- **G-30** (platform-only) `--headless` draws with a dummy renderer, so a UI
-  render needs a window. Build it in a `SubViewport` at the canvas size, with
+- **G-30** (platform-only) When a real window is available, a UI render can
+  be built in a `SubViewport` at the canvas size with
   `snap_2d_transforms_to_pixel`, `snap_2d_vertices_to_pixel` and nearest
-  filtering, and read it back after a few frames.
+  filtering, then read back after a few frames. Without a rendering driver
+  (headless), do not attempt pixel captures.
 - **G-31** (platform-only) A `SubViewport` preview in a keep-aspect
   `TextureRect` can stay black on first open: give the rect the viewport's
   exact aspect with `STRETCH_SCALE`, or `queue_redraw()` it after the content
@@ -166,7 +176,7 @@ spacing and, with `--pixel`, fractional scales and the stretch mode.
 - [ ] `ui_cancel` goes back from every control, and a pointer has a visible
       way back (G-05)
 - [ ] No new `theme_override_*`; no hand-tuned offset (G-09, G-10)
-- [ ] The scripted walk's log, before and after, is in the report (G-21)
+- [ ] Required interaction evidence is in the report, sized to the change (G-21)
 
 ## Sources
 

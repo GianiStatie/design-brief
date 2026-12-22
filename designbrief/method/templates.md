@@ -10,10 +10,11 @@ starting file the project then owns.
 | The front door (`index.md`) | A short version, and what lives where | When a file moves |
 | The compass | What the product is, and the ordered questions a design answers | Rarely, with the owner |
 | The direction | The brief: who, jobs, feel, ranked pillars, references, constraints, measures | Rarely, with the owner |
-| The rules | Numbered rules every screen follows, each naming its pillar and where it came from | With a decision |
+| The rules | Numbered rules every screen follows, each naming its pillar and where it came from; dated decisions, and named one-off debt | With a decision |
 | Screens (`screens/index.md` and one file a screen) | The screen map, and each screen's spec | With each screen |
 | References (`references/index.md` and one card an idea) | What was taken from elsewhere, and what was not | Append only |
-| The feedback log | One row per owner remark, saying where it landed | Append only |
+| The feedback log | One row per owner remark, saying where it landed; verification records the result | Append only; verification is updated with evidence |
+| Decisions (optional page or one file each) | Dated owner decisions: what changed, the rule or non-floor principle it affects, scope and expiry | Append only |
 
 A fact lives in one of them. The others link to it.
 
@@ -39,8 +40,10 @@ enthusiastic–matter-of-fact) and where it shifts. Which quality leads (first
 session, daily use, coming back) and the distinct groups of people. Three or
 four ranked pillars
 and the tie-break. Three north stars and two anti-references, each with what
-is taken. Constraints (sizes, inputs, palette, type, the kit). Success
-measures. Out of scope.
+is taken. Constraints (sizes, inputs, palette, type, the kit, accessibility
+and locales). Success measures, with baseline and owner. Content: where the
+words, names, numbers and images come from and who owns them; placeholders
+are labelled and never ship. Out of scope.
 
 ## A rule
 
@@ -75,15 +78,29 @@ list in its Record. The differences are then sized like any change.
 - Purpose, in one sentence; how you get here and how you leave.
 - One primary action; the secondary ones.
 - Hierarchy: first, second, third (what should win the squint).
-- States: first visit, empty, loading, failed, locked; per control: rest,
-  current, pressed, disabled.
+- Working brief for the current change: objective, accessible reference and
+  approval scope/revision, fixed constraints, open choices, visual hypothesis,
+  required evidence (`process.md` § Working brief). Reuse the Record; no new plan.
+- States: first visit, empty, loading, failed, partial/offline, locked,
+  permission-limited, success, long-content/overflow; per control: rest,
+  current, pressed, disabled, focus and hover where the input has them.
 - Input: for each supported input, what is current on open, the order, the way
-  back.
-- Motion and sound: enter, leave, move, confirm, error.
-- Copy, with its maximum length.
+  back, and the target sizes in the project's numbers.
+- Layout and responsiveness: smallest supported size, orientation, safe areas,
+  text expansion and right-to-left placement.
+- Accessibility: contrast, focus order and visible focus, accessible
+  names/descriptions and live announcements, alternatives to pictures and
+  sound, reduced motion and sound off, and the target standard.
+- Motion and sound: enter, leave, move, confirm, error, ambient/idle sound and
+  haptics, each with its off switch.
+- Copy, with its maximum length and source; per-state copy for empty, loading,
+  failed, locked and permission-limited states.
+- Content, data and analytics: content and data sources and owner, analytics
+  events, and performance budget.
 - Not decided: the facts a screen needs that nobody has fixed yet, each with
   the question for the owner. Until one is answered, the screen does not say it.
-- Acceptance: the squint, the 5-second questions, the first-click tasks.
+- Acceptance: the applicable checks from `validation.md` § By step, including
+  visual comparisons and the first-click tasks; label any stand-in tests.
 - Done when: what the owner can see or do in the running product when the
   screen is finished, as `- [ ]` lines written before it is built and ticked
   as each holds. A line the owner cannot tick while using it is not one.
@@ -91,7 +108,8 @@ list in its Record. The differences are then sized like any change.
 - Record: what was done for the last medium or large change, one line each:
   the difference list, what using it showed before and after, the
   before/after pair, the compass table, the findings, the subtraction pass,
-  and that the owner has used it (the date, and what they said). A line is a
+  any agent stand-in tests (task, stand-in, result; never as people), and
+  that the owner has used it (the date, and what they said). A line is a
   path or a link, "does not apply:" with the reason, or "not done:" with the
   reason.
 

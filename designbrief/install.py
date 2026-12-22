@@ -7,6 +7,7 @@ touched again.
 from __future__ import annotations
 
 import datetime
+import re
 from pathlib import Path
 
 from . import __version__
@@ -68,13 +69,14 @@ class Sync:
 
     def __init__(self):
         self.added, self.changed, self.removed, self.edited = [], [], [], []
+        self.version_changed = False
 
     @property
     def stale(self) -> bool:
-        return bool(self.added or self.changed or self.removed)
+        return bool(self.added or self.changed or self.removed or self.version_changed)
 
     def lines(self) -> list[str]:
-        out = []
+        out = ["  version metadata: refresh to %s" % __version__] if self.version_changed else []
         for label, items in (
             ("added", self.added),
             ("changed", self.changed),
@@ -85,6 +87,28 @@ class Sync:
         return out
 
 
+def version_key(value: str) -> tuple:
+    """Release versions use three numeric components, compared numerically."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d+\.\d+\.\d+", value):
+        raise DesignBriefError("invalid kernel version %r: restore the release version in config/manifest" % value)
+    return tuple(int(part) for part in value.split('.'))
+
+
+def check_version(project: Project) -> bool:
+    """Refuse a downgrade before writing anything, even when forced."""
+    manifest = read_manifest(project.root)
+    versions = [project.config.get("version"), manifest.get("version")]
+    current = version_key(__version__)
+    for value in versions:
+        if value not in (None, "") and version_key(value) > current:
+            raise DesignBriefError(
+                "project version %s is newer than running kernel %s (%s): update the executable's "
+                "installation first; upgrade and --force cannot downgrade it"
+                % (value, __version__, PACKAGE)
+            )
+    return any(value != __version__ for value in versions)
+
+
 def sync(project: Project, write: bool = True, force: bool = False) -> Sync:
     """Bring the project's kernel files to this kernel's version.
 
@@ -93,9 +117,11 @@ def sync(project: Project, write: bool = True, force: bool = False) -> Sync:
     docs, and overwriting it silently would lose it.
     """
     root = project.root
+    version_changed = check_version(project)
     recorded = read_manifest(root)["files"]
     wanted = kernel_files(project.packs)
     result = Sync()
+    result.version_changed = version_changed
     files = {}
     for rel, source in wanted.items():
         data = source.read_bytes()
@@ -147,6 +173,7 @@ def init(root: Path, packs: list[str] = None, design_dir: str = "", docs_root: s
         )
     if (root / CONFIG_REL).exists():
         project = Project.load(root)
+        check_version(project)
         for pack in packs or []:
             if pack not in project.config["packs"]:
                 project.config["packs"].append(pack)

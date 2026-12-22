@@ -94,7 +94,7 @@ owner decided).
 in the same reply: three products that solve the problem, for each what it
 does and why that works there, and which fits here by the compass. Say what
 was seen and what is from memory. No card is written unless the owner then
-wants one of them; that one starts the method above at step 2.
+wants one of them; that one starts the method above at step 1.
 
 ## What to tell the owner
 

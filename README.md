@@ -55,7 +55,7 @@ Everything is committed with the project, so an upgrade is a diff to review.
 | Command | What it does |
 |---|---|
 | `init [--packs a,b] [--design-dir D] [--docs-root D]` | set a project up, or add a pack |
-| `upgrade [--check] [--force]` | refresh the kernel's files; `--check` only says what would change |
+| `upgrade [--check] [--force]` | refresh kernel files and version metadata; `--check` writes nothing; an older executable is refused, even with `--force` |
 | `context "<task>"` | the pillars and the compass test, then the rules, specs, cards, method and pack sections the task touches, as a read plan |
 | `remark --title T --kind K [--quote Q \| --tag C-…] [--landed L]` | log an owner remark: the capture entry and the feedback-log row |
 | `card --source S --idea I …` | a reference card with the next number, and its index row |
@@ -69,14 +69,14 @@ Everything is committed with the project, so an upgrade is a diff to review.
 | `inbox` | the lessons waiting in the kernel |
 | `serve` / `connect` | the MCP server over stdio, and how to register it |
 
-`check` fails when a kernel file is behind or was edited, a reference card
+`check` fails when kernel versions or files differ or a file was edited, a reference card
 lacks a field or a section or its index row, a second-hand reference is
 marked `take` or `adapt`, a screen spec is off the screen map or has no
 States section (a heading, or a line that opens with it in bold), a spec's
 Record has a line with nothing on it (a line that says "not done:" is listed
 with a `?` and does not fail), a screen is done (in its spec's `**Status:**`
 line or on its row of the screen map) while its Record does not say the owner
-has used it or its "Done when" has a line not ticked, the spec and the map name
+has used it or its "Done when" is absent, empty or has a line not ticked, the spec and the map name
 two statuses, a row of the map is past proposed and links no spec (a started
 spec with no "Done when" lines is listed with a `?`), a capture entry tagged `ui` has no feedback-log row saying where it
 landed, or a skill carries a capture tag: a skill says what to do now, and
@@ -106,6 +106,26 @@ ship.
 A project can ask more of its screen specs: `"spec_sections": ["Input",
 "Not decided"]` in `.design-brief/config.json` makes `check` fail a spec
 without those sections.
+
+## A compact working brief
+
+Start a change with six items in its existing spec or Record: objective,
+accessible reference and approval scope, fixed constraints, open choices,
+visual hypothesis, required evidence. The skill is the entry point; load
+method sections only as the decision needs them. Small copy/colour fixes use
+inspection and focused checks, not a full interaction tour. Compare unresolved
+choices while keeping approved type and palette fixed.
+
+The protected accessibility, functional and honesty outcomes are separated from
+design heuristics. A fourth type size is not itself an accessibility failure;
+an arbitrary count of changed dimensions does not make a mockup useful.
+Subjective remarks get a hypothesis and a discriminating visual comparison;
+only agreed observable invariants become automated regression checks.
+
+These workflow changes are assumptions, not proof of better designs. The
+repeatable old/revised-brief comparison and blind-rating protocol are in
+`designbrief/method/evaluation.md`; cases live beside the UI skill in `evals/`.
+Tooling unit tests do not rate design quality.
 
 ## Carrying a lesson back
 

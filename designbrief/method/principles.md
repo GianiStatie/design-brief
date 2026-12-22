@@ -2,8 +2,24 @@
 
 What holds on any screen, on any platform. Each has an ID. A pack never restates
 one: it names the ID and says how that platform does it, and what goes wrong
-there. A project's own rules may tighten a principle, and an owner's decision
-may break one; the decision then says which.
+there. A project's own rules may tighten a principle. An owner may change a
+non-floor rule with a dated decision naming the ID and the risk accepted.
+
+## The floor
+
+The protected outcomes of M-07, M-09, M-10, M-11, M-12, M-14, M-20, M-32,
+M-34 and M-37 are not waivable: safe recovery from loss, usable supported
+inputs and focus, controllable motion, readable content and state, alternatives
+to pictures, truthful content, and honest choices. An open failure against
+these outcomes blocks done and shipping. Fix it or drop the affected feature.
+
+Implementation advice is not itself a protected outcome. A text-size count,
+layout recipe or number of mockups is a heuristic, not an accessibility test.
+Where a principle mixes an outcome and a recipe, judge the outcome and explain
+an alternative implementation against it; do not report a numeric proxy as
+proof. The project's supported inputs, target standard and measured contrast
+requirements remain explicit constraints. Other principles are defaults the
+owner can adapt; they do not become floor requirements by being in a checklist.
 
 ## One thing at a time
 
@@ -114,8 +130,8 @@ may break one; the decision then says which.
 
 ## Reading
 
-- **M-12** Text is legible: 4.5:1 against its ground, at most three sizes on a
-  screen, no smaller than the pack's minimum, and it fits at the smallest
+- **M-12** Text is legible: 4.5:1 against its ground,
+  no smaller than the pack's minimum, and it fits at the smallest
   supported size without clipping. A disabled control's text is outside the
   ratio, as long as nothing needed is said only there. Over a ground that
   changes (a picture, a live scene, a see-through panel) it is checked
@@ -217,8 +233,9 @@ may break one; the decision then says which.
   decided; every number, name, rule and claim on it comes from the owner, the
   product or the spec. What is not decided is listed in the spec as "not
   decided", with the question for the owner, and the screen goes without it.
-  The same holds for the docs: a spec that says what the product does not do
-  is wrong, and is fixed or flagged like a screen.
+  A clearly labelled placeholder may stand in a mockup or wireframe; it never
+  ships as a fact. The same holds for the docs: a spec that says what the
+  product does not do is wrong, and is fixed or flagged like a screen.
 - **M-37** No tricks. The screen never steers someone against their own
   interest. Saying no is as easy to find, as large and as plainly worded as
   saying yes; an ask turned down does not come back unasked; nothing

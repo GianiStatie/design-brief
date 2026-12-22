@@ -1,8 +1,10 @@
 # The system
 
-The scale, the type and the palette a screen is built from. They are made
-once, from the direction, and written in the project's rules as numbers. A
-screen that needs a value they do not have changes them first (M-18).
+The scale, the type and the palette a screen is built from. They are drafted
+from the direction before the first screen, settled by the first finished
+screen (`process.md` step 6), and written in the project's rules as numbers.
+After that, a screen that needs a value they do not have changes them first
+(M-18).
 
 ## Spacing
 
@@ -20,9 +22,10 @@ screen that needs a value they do not have changes them first (M-18).
 
 ## Type
 
-- **Three sizes at most on a screen (M-12),** each with a job: the title,
-  the body, the small print. A fourth job is weight, colour or place, not
-  another size.
+- **Start with a small role-based type scale:** title, body and small print
+  often suffice. Three sizes is a heuristic, not M-12's legibility requirement.
+  Add a distinct size when hierarchy or content needs it, and compare at the
+  target size. Keep an already approved scale fixed for unrelated work.
 - **Sizes differ enough to be seen:** each at least a quarter larger than
   the one below, or the next whole multiple on a pixel grid.
 - **One family for what is acted on.** A second is for display or for
@@ -48,7 +51,16 @@ screen that needs a value they do not have changes them first (M-18).
   milliseconds in the rules: about 100 ms for a control's own answer, 200 to
   300 ms for a large change (a panel, a screen), 400 ms only for the
   largest moves. Entering takes a little longer than leaving; ease out on
-  the way in, ease in on the way out, never linear.
+  the way in, ease in on the way out, ease in-out for what moves while it
+  stays on screen, never linear.
+
+## Sound and haptics
+
+- **Every sound and haptic has a job:** confirm, answer, error, reward or
+  ambience. It is a named value in the rules with its length and strength.
+- **Sound never carries meaning alone (M-13):** what it says is also on
+  screen, and each sound, ambient layer and haptic can be turned down or off
+  without losing it. Ambient and idle sound are layers with their own switch.
 
 ## Colour
 
