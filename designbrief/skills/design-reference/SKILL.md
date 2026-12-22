@@ -22,6 +22,11 @@ bring back something this project would have made.
 
 ## Steps
 
+For reuse of the product's own approved work, follow `method/reuse.md`: retrieve
+the scoped pattern and images, compare the new result, and append supported
+relationships to the existing card. Source approval does not approve an inferred
+pattern. Use the teardown below for a new external idea.
+
 In order. Each ends with something written on the card.
 
 1. **Frame and open the card.** Write the problem here in one sentence. If
@@ -60,7 +65,12 @@ In order. Each ends with something written on the card.
    If the owner's words started this, log them with `design-brief remark …
    --landed "<the card's path>"`. If step 2 stopped you second-hand, the card
    is complete as `seen: second-hand`, `verdict: parked`, with its headings
-   filled as far as you got.
+    filled as far as you got.
+
+    When the card yields a reusable visual relationship, record its scope,
+    evidence, applicability, implementation and dependencies with `record-pattern`
+    (`method/reuse.md`). External images remain inspiration until the adapted
+    result is accepted. Retain rejected treatments as retrievable counterexamples.
 
 ## What to tell the owner
 

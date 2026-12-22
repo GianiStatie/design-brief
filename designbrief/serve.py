@@ -13,6 +13,7 @@ from mcp.types import ToolAnnotations
 
 from . import check as check_mod, context as context_mod, install, learn as learn_mod, records, scan as scan_mod
 from .project import DesignBriefError, Project, available_packs
+from . import library
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 READS_PAGES = ToolAnnotations(read_only_hint=True, open_world_hint=True)
@@ -50,6 +51,18 @@ def build_server(root: Path) -> MCPServer:
     def design_context(task: str, limit: int = 8) -> str:
         return _guard(lambda: context_mod.context(project(), task, limit))
 
+    @server.tool(description='Retrieve scoped visual patterns, image paths, fixed choices, candidates, rejections and evidence gaps by design problem.', annotations=READ_ONLY)
+    def design_library(task: str, limit: int = 3) -> str:
+        return _guard(lambda: library.packet(project(), task, limit))
+
+    @server.tool(description='Find reference cards and consuming screens requiring revalidation after shared files change.', annotations=READ_ONLY)
+    def design_affected(paths: list[str]) -> str:
+        return _guard(lambda: library.affected(project(), paths))
+
+    @server.tool(description='Append a versioned pattern to an existing reference card. See method/reuse.md for data schema. Freezes hashes; does not grant approval.', annotations=WRITES)
+    def design_record_pattern(card: str, data: dict) -> str:
+        return _guard(lambda: library.record(project(), card, data))
+
     @server.tool(
         description="Check the design bookkeeping: kernel files current and unedited, reference cards "
         "whole and indexed, screen specs on the screen map, every owner remark tagged ui logged with where it landed.",
@@ -58,7 +71,12 @@ def build_server(root: Path) -> MCPServer:
     def design_check() -> str:
         def call():
             problems = check_mod.check_project(project())
-            return "\n".join("- %s" % p for p in problems) if problems else "design-brief: ok"
+            result = "\n".join("- %s" % p for p in problems) if problems else "design-brief: ok"
+            try:
+                notes = library.health(project())
+            except DesignBriefError:
+                notes = []
+            return '\n'.join([result] + ['? ' + note for note in notes])
         return _guard(call)
 
     @server.tool(

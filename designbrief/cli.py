@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from . import __version__, check as check_mod, context as context_mod, install, learn as learn_mod, records, scan as scan_mod
 from .project import DesignBriefError, Project, available_packs, find_root
+from . import library
 
 
 def _root(args) -> Path:
@@ -44,6 +46,35 @@ def cmd_upgrade(args) -> int:
 
 def cmd_context(args) -> int:
     print(context_mod.context(_project(args), " ".join(args.task), args.limit))
+    return 0
+
+
+def cmd_library(args) -> int:
+    project = _project(args)
+    task = ' '.join(args.task)
+    print(library.packet(project, task, args.limit))
+    if args.html:
+        path = library.local(project, args.html)
+        if path.suffix.lower() != '.html' or path.exists():
+            raise DesignBriefError('choose a new .html output path; existing evidence is never overwritten')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(library.render_html(project, task, args.limit), encoding='utf-8')
+        print('Visual pack: %s' % path)
+    return 0
+
+
+def cmd_record_pattern(args) -> int:
+    project = _project(args)
+    try:
+        data = json.loads(library.local(project, args.data).read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise DesignBriefError('cannot read pattern data: %s' % error)
+    print(library.record(project, args.card, data))
+    return 0
+
+
+def cmd_affected(args) -> int:
+    print(library.affected(_project(args), args.paths))
     return 0
 
 
@@ -87,6 +118,11 @@ def cmd_check(args) -> int:
         problems = check_mod.check_project(_project(args))
         for note in check_mod.open_records(_project(args)) + check_mod.open_specs(_project(args)):
             print("? %s" % note)
+        try:
+            for note in library.health(_project(args)):
+                print('? %s' % note)
+        except DesignBriefError:
+            pass  # Malformed records are already reported as check failures.
     for problem in problems:
         print("- %s" % problem)
     print("%d problem(s)" % len(problems) if problems else "design-brief: ok")
@@ -143,6 +179,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("task", nargs="+")
     p.add_argument("--limit", type=int, default=8)
     p.set_defaults(func=cmd_context)
+
+    p = sub.add_parser('library', help='retrieve scoped visual patterns by problem, optionally as a self-contained image pack')
+    p.add_argument('task', nargs='+')
+    p.add_argument('--limit', type=int, default=3)
+    p.add_argument('--html', default='', help='new project-relative .html output path')
+    p.set_defaults(func=cmd_library)
+
+    p = sub.add_parser('record-pattern', help='append a versioned pattern to an existing reference card and freeze file hashes')
+    p.add_argument('card')
+    p.add_argument('--data', required=True, help='project-relative JSON file; schema in method/reuse.md')
+    p.set_defaults(func=cmd_record_pattern)
+
+    p = sub.add_parser('affected', help='find references and consumers needing revalidation after shared changes')
+    p.add_argument('paths', nargs='+')
+    p.set_defaults(func=cmd_affected)
 
     p = sub.add_parser("remark", help="log an owner remark: the capture entry and the feedback-log row")
     p.add_argument("--title", required=True, help="the remark in a few words")

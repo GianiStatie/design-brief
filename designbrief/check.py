@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import learn
+from . import learn, library
 from .install import sync
 from .project import PACKAGE, SKILL_REL, DesignBriefError, Project
 from .records import SEEN, STATUSES, TAG, VERDICTS, cells
@@ -357,6 +357,10 @@ def check_project(project: Project) -> list[str]:
     problems += check_screens(project)
     problems += check_feedback(project)
     problems += check_skills(project)
+    try:
+        library.load(project)
+    except DesignBriefError as error:
+        problems.append('%s; repair the design-pattern record using method/reuse.md' % error)
     return problems
 
 

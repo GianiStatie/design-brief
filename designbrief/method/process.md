@@ -35,6 +35,8 @@ not a new planning document. Link settled decisions instead of restating them.
 
 Read only the method sections and platform rules those decisions need. A fixed
 choice stays fixed across alternatives; novelty is not evidence of a useful option.
+Retrieve the relevant visual patterns and open their images (`reuse.md`). Name
+reused IDs, intentional deviations and reference gaps in this same brief/Record.
 
 ## Change sizes
 
@@ -73,7 +75,7 @@ question being answered (`validation.md` § By step), not repeated as ceremony.
 | 3. Flow, wireframe, spec | States, flows and way back; real-size boxes; observable Done when criteria | Spec and applicable checklist are covered; a first-click/task pass is recorded, with stand-ins labelled |
 | 4. Explore | Compare two or three meaningful alternatives to the open question. A layout comparison may keep type, colour and imagery identical. For a new direction, vary more dimensions only when useful | Owner picks or merges; reason and updated spec/states precede building |
 | 5. One screen, finished | Every applicable state, motion and sound; subtraction pass without removing needed capabilities | Checks pass and owner has used the build and called it done |
-| 6. Extract and settle the rules | Update draft tokens and rules from that finished screen, each tied to a pillar | Theme, rules and screen agree |
+| 6. Extract and settle the rules | Update draft tokens and rules; record reusable relationships, scoped evidence and dependencies in existing reference cards (`reuse.md`) | Theme, rules and screen agree; inferred patterns are distinguished from approved scopes |
 | 7. Roll out | Screen by screen, kit before scene; periodic whole-product sheet | Each screen verified and the set reviewed for consistency |
 | 8. Polish | Purposeful motion/sound with off switches | Before/after justifies effects and input remains immediate |
 | 9. Validate | Tasks with people unfamiliar with the screen; fix between rounds | Core tasks succeed unaided and no new blocking finding remains |

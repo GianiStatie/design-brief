@@ -1,5 +1,9 @@
 # References
 
+The product's own approved examples are references too. For capture, extraction,
+problem-based retrieval and comparison of reusable visual patterns, use `reuse.md`.
+The teardown below applies to a new idea from an external source.
+
 "Make it like X" names a source, not a problem. Copying what the source looks
 like gives a worse copy; what transfers is why it works. This is the way from
 one to the other. It holds for a screen, an effect, a sound, a flow or a feel.

@@ -12,6 +12,9 @@ showing work. Start with the task, not the entire method.
 
 1. Run `design-brief context "<task>"`; read the relevant project rules and
    screen spec. Use `.design-brief/config.json` to find them if retrieval fails.
+   Open the relevant images in its visual reference pack; use `design-brief
+   library "<problem>" --html meta/references/round-1.html` for a visual sheet.
+   Approved scopes are fixed; candidates, rejections and stale evidence are labelled.
    Project docs own product choices. Kernel method, packs and this skill are
    updated upstream and installed with `upgrade`, not edited in a project.
 2. Put six short items in the existing spec or Record: **objective, reference,
@@ -41,6 +44,11 @@ showing work. Start with the task, not the entire method.
   straight to before/after (`method/process.md` § Rounds).
 - Build in the shared theme/kit, content before decoration. Do not invent
   product facts; labelled placeholders are only for exploration (M-20).
+- Reuse the retrieved patterns and their implementations. Before presenting,
+  compare against their images and record reused IDs, intentional deviations,
+  unresolved choices and contradictions. Follow `method/reuse.md` to capture
+  scoped approvals or candidates in existing cards; use `design-brief affected
+  <paths>` after shared changes to identify references and consumers to revalidate.
 - Check function with focused checks and changed interactions. Check appearance
   on full running-product frames at the same state and size with default layers.
   Inspect the whole composition before reporting; a node dump cannot certify it.
@@ -66,6 +74,7 @@ showing work. Start with the task, not the entire method.
 | Choosing evidence or reporting findings | `method/validation.md`: table, The checklist, Findings |
 | Cannot inspect a render | `method/validation.md`: When the agent cannot judge an image |
 | New theme/system | `method/system.md` |
+| Reuse, capture or revalidate a visual pattern | `method/reuse.md` |
 | Owner names a product | `design-reference` skill; `method/references.md` |
 | Capturing feedback | `method/feedback.md` |
 | Testing whether the method helps | `method/evaluation.md` |

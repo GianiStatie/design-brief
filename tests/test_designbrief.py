@@ -974,6 +974,7 @@ class ServeTest(ProjectCase):
         self.assertEqual(names, {
             "design_context", "design_check", "design_remark", "design_card",
             "design_screen", "design_learn", "design_scan", "design_upgrade_check",
+            "design_library", "design_record_pattern", "design_affected",
         })
 
     def test_scan_answers_a_bad_request_in_words(self):

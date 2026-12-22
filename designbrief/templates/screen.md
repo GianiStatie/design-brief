@@ -77,6 +77,7 @@ _For the last medium or large change. Each line: a path or a link, "does not
 apply:" and why, or "not done:" and why._
 
 - Difference list: not done: not built yet
+- Reference comparison: not done: name reused pattern IDs, intentional deviations, unresolved choices and comparison evidence
 - Used, before and after: not done: not built yet
 - Before/after pair: not done: not built yet
 - Compass: not done: not built yet

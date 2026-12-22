@@ -57,6 +57,9 @@ Everything is committed with the project, so an upgrade is a diff to review.
 | `init [--packs a,b] [--design-dir D] [--docs-root D]` | set a project up, or add a pack |
 | `upgrade [--check] [--force]` | refresh kernel files and version metadata; `--check` writes nothing; an older executable is refused, even with `--force` |
 | `context "<task>"` | the pillars and the compass test, then the rules, specs, cards, method and pack sections the task touches, as a read plan |
+| `library "<problem>" [--html meta/references/round-1.html]` | scoped visual patterns and images, candidates, rejected treatments and revalidation gaps; optional self-contained visual pack |
+| `record-pattern <card.md> --data <input.json>` | append a versioned pattern to an existing reference card and freeze image/dependency hashes; schema in `method/reuse.md` |
+| `affected <changed-path> ...` | references and consuming screens to revalidate after a shared change |
 | `remark --title T --kind K [--quote Q \| --tag C-…] [--landed L]` | log an owner remark: the capture entry and the feedback-log row |
 | `card --source S --idea I …` | a reference card with the next number, and its index row |
 | `screen "<name>"` | a screen spec from the template, and its row on the screen map |
@@ -84,7 +87,8 @@ the log keeps why.
 
 The server offers the same as tools: `design_context`, `design_check`,
 `design_remark`, `design_card`, `design_screen`, `design_learn`,
-`design_scan`, `design_upgrade_check`. Needs `design-brief[mcp]`.
+`design_scan`, `design_upgrade_check`, `design_library`, `design_record_pattern`,
+`design_affected`. Needs `design-brief[mcp]`.
 
 `scan` prints a finding as `- ` and what it could not judge as `? `: a color
 set in another file, a color format it does not read, text over a picture.
@@ -126,6 +130,17 @@ These workflow changes are assumptions, not proof of better designs. The
 repeatable old/revised-brief comparison and blind-rating protocol are in
 `designbrief/method/evaluation.md`; cases live beside the UI skill in `evals/`.
 Tooling unit tests do not rate design quality.
+
+## Reusing visual evidence
+
+The reference cards also hold versioned `design-pattern` blocks. `context` returns
+a compact pack by problem and applicability; `library --html` embeds matching
+images in a portable visual sheet. Image approval and pattern approval have
+independent scopes. Missing/changed evidence and shared dependencies are flagged,
+not silently accepted. `check` validates structure, not the truth of a taste claim.
+Read `designbrief/method/reuse.md` for the schema and the capture/reuse/compare loop.
+The first version uses explicit tags and lexical matching, not semantic search.
+Its benefit to visual quality and correction effort remains unproven.
 
 ## Carrying a lesson back
 

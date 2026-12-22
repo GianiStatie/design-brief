@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from .project import KERNEL_REL, Project
+from . import library
 
 STOP = set(
     "a an and are as at be by for from how i in is it of on or our so that the this to we what "
@@ -79,6 +80,7 @@ def context(project: Project, task: str, limit: int = 8) -> str:
     hits = [item for item in ranked if (item[2], item[3]["start"]) not in shown][:limit]
     out += ["", "For this task:"]
     out += [_line(project, path, section) for _, _, path, section in hits] or ["  nothing matched; read the rules and the screen map."]
+    out += ["", library.packet(project, task)]
     out += ["", "Packs: %s. Method: %s/method/ (process, principles, feedback, references, validation, templates)." % (
         ", ".join(project.packs) or "none", KERNEL_REL,
     )]
